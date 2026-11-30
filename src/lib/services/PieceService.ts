@@ -420,7 +420,7 @@ export class PieceService {
       shooters.map((piece) => ({ piece, target: piece.rangedAttackTargetPosition! })),
     );
     for (const { attackers, target } of groups) {
-      // 反撃ダメージの適用で古い指示・移動力が書き戻されないよう、更新後の駒を戦闘に渡す
+      // Pass the updated pieces so counter damage doesn't write back the old order and movement.
       const spent = attackers.map((attacker) => ({
         ...attacker,
         rangedAttackTargetPosition: undefined,
