@@ -420,18 +420,18 @@ export class PieceService {
       shooters.map((piece) => ({ piece, target: piece.rangedAttackTargetPosition! })),
     );
     for (const { attackers, target } of groups) {
-      for (const attacker of attackers) {
-        PiecesRepository.update({
-          ...attacker,
-          rangedAttackTargetPosition: undefined,
-          movementPoints: attacker.movementPoints - MOVEMENT_HOP_COST,
-        });
-      }
+      // Pass the updated pieces so counter damage doesn't write back the old order and movement.
+      const spent = attackers.map((attacker) => ({
+        ...attacker,
+        rangedAttackTargetPosition: undefined,
+        movementPoints: attacker.movementPoints - MOVEMENT_HOP_COST,
+      }));
+      for (const attacker of spent) PiecesRepository.update(attacker);
       const defenders = MovementRulesService.enemiesAt(target, player);
       if (defenders.length === 0) continue;
 
-      const distance = PanelsService.distance(attackers[0].panelPosition, target);
-      const { deadIds } = CombatService.resolveCombat(attackers, defenders, distance);
+      const distance = PanelsService.distance(spent[0].panelPosition, target);
+      const { deadIds } = CombatService.resolveCombat(spent, defenders, distance);
       outcomes.push({
         targetPosition: { ...target },
         destroyedPieceIds: [...deadIds],
