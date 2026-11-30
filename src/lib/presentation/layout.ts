@@ -18,11 +18,13 @@ export const PIECE_PREVIEW_ANIMATION_MS = 1600;
 // HP gauges on a piece token: one gauge per unit, stacked behind the front unit's gauge.
 export const HP_GAUGE_WIDTH_PX = 20;
 export const HP_GAUGE_HEIGHT_PX = 4;
-/** Each gauge behind sits this far up and to the right of the one in front. */
+/** Each gauge behind sits this far down and to the right, sinking behind the piece icon. */
 export const HP_GAUGE_STACK_OFFSET_X_PX = 2;
-export const HP_GAUGE_STACK_OFFSET_Y_PX = 2;
+export const HP_GAUGE_STACK_OFFSET_Y_PX = 3;
 /** Gauges behind the front one are drawn smaller. */
-export const HP_GAUGE_BACK_SCALE = 0.8;
+export const HP_GAUGE_BACK_SCALE = 0.9;
+/** Between the right end of the stacked gauges and the stack badge. */
+export const HP_GAUGE_BADGE_GAP_PX = 2;
 /** Gauges stop growing here; the badge still shows the full stackCount. */
 export const HP_GAUGE_MAX_VISIBLE = 3;
 /** HP going down, including a lost unit's gauge emptying before it falls away. */

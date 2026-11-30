@@ -26,6 +26,7 @@
   } from "#lib/presentation/hpGauge.ts";
   import {
     HP_GAUGE_BACK_SCALE,
+    HP_GAUGE_BADGE_GAP_PX,
     HP_GAUGE_DAMAGE_MS,
     HP_GAUGE_HEIGHT_PX,
     HP_GAUGE_JOIN_DISTANCE_PX,
@@ -113,14 +114,15 @@
       ? HP_GAUGE_DAMAGE_MS
       : Math.max(0, index - gauge.firstJoinedIndex) * HP_GAUGE_JOIN_STAGGER_MS;
 
-  const backGauges = HP_GAUGE_MAX_VISIBLE - 1;
-  const gaugeAreaStyle = `width: ${HP_GAUGE_WIDTH_PX + backGauges * HP_GAUGE_STACK_OFFSET_X_PX}px; height: ${HP_GAUGE_HEIGHT_PX + backGauges * HP_GAUGE_STACK_OFFSET_Y_PX}px;`;
+  // The area holds only the front gauge; the ones behind overflow under the icon.
+  const gaugeAreaStyle = `width: ${HP_GAUGE_WIDTH_PX}px; height: ${HP_GAUGE_HEIGHT_PX}px;`;
+  const badgeStyle = `margin-left: ${(HP_GAUGE_MAX_VISIBLE - 1) * HP_GAUGE_STACK_OFFSET_X_PX + HP_GAUGE_BADGE_GAP_PX}px;`;
   const barStyle = (index: number) =>
     [
       `width: ${HP_GAUGE_WIDTH_PX}px`,
       `height: ${HP_GAUGE_HEIGHT_PX}px`,
       `z-index: ${HP_GAUGE_MAX_VISIBLE - index}`,
-      `translate: ${index * HP_GAUGE_STACK_OFFSET_X_PX}px ${-index * HP_GAUGE_STACK_OFFSET_Y_PX}px`,
+      `translate: ${index * HP_GAUGE_STACK_OFFSET_X_PX}px ${index * HP_GAUGE_STACK_OFFSET_Y_PX}px`,
       `scale: ${index === 0 ? 1 : HP_GAUGE_BACK_SCALE}`,
       `transition: translate ${HP_GAUGE_SHIFT_MS}ms ease-out ${shiftDelayMs}ms, scale ${HP_GAUGE_SHIFT_MS}ms ease-out ${shiftDelayMs}ms`,
     ].join("; ");
@@ -128,16 +130,18 @@
 
 <div class="relative flex flex-col items-center">
   <div
-    class="relative mb-1 transition-transform duration-200 {isSelected ? '-translate-y-0.5' : ''}"
+    class="relative z-0 mb-1 transition-transform duration-200 {isSelected
+      ? '-translate-y-0.5'
+      : ''}"
     style={gaugeAreaStyle}
   >
     {#each gauge.bars as bar, index (bar.key)}
       <div
-        class="bg-outline dark:bg-outline-dark ring-health-edge absolute bottom-0 left-0 origin-top-right overflow-hidden rounded-full ring-1"
+        class="bg-outline dark:bg-outline-dark ring-health-edge absolute top-0 left-0 origin-bottom-right overflow-hidden rounded-full ring-1"
         style={barStyle(index)}
         in:fly={{
           x: HP_GAUGE_JOIN_DISTANCE_PX,
-          y: -HP_GAUGE_JOIN_DISTANCE_PX,
+          y: HP_GAUGE_JOIN_DISTANCE_PX,
           duration: HP_GAUGE_JOIN_MS,
           delay: joinDelayMs(index),
         }}
@@ -162,7 +166,8 @@
     {#if badgeCount > 1}
       {#key badgeCount}
         <span
-          class="absolute top-1/2 left-full ml-0.5 flex h-3.5 min-w-3.5 -translate-y-1/2 items-center justify-center rounded-full px-0.5 text-[9px] leading-none font-bold {stackBadgeClass}"
+          class="absolute top-1/2 left-full flex h-3.5 min-w-3.5 -translate-y-1/2 items-center justify-center rounded-full px-0.5 text-[9px] leading-none font-bold {stackBadgeClass}"
+          style={badgeStyle}
           in:scale={{ start: STACK_BADGE_POP_SCALE, opacity: 1, duration: STACK_BADGE_POP_MS }}
         >
           {badgeCount}
@@ -171,7 +176,7 @@
     {/if}
   </div>
 
-  <div class="relative transition-transform duration-200 {isSelected ? 'scale-110' : ''}">
+  <div class="relative z-1 transition-transform duration-200 {isSelected ? 'scale-110' : ''}">
     <Icon
       icon={pieceConfig(piece.pieceType).iconName}
       size={22}
