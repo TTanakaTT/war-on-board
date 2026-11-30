@@ -21,7 +21,7 @@ SvelteKit + Svelte 5 のヘックス盤ターン制ストラテジー。ユー�
 - プレイヤー対称性: ルール処理は SELF/OPPONENT を同一コードパスで扱い、特定プレイヤーをハードコードしない（オンライン対戦のため）。テストは `describe.each(SIDES)` で両者を検証
 - 表示文言は Paraglide: `messages/{ja,en}.json` にキー追加 → `pnpm build` → `import { m } from "#lib/paraglide/messages.js"` の `m.key()`。dev 専用のデバッグ UI は英語直書き
 - スタイルは Tailwind のみ（`<style>` 禁止）。色は `app.css` の `@theme` の `--color-*` を使う（直書き禁止）。寸法などのマジックナンバーは定数化
-- コード（コメント・テスト名・識別子・文字列）は locale（`messages/*.json`）を除きすべて英語で書く
+- コードは locale（`messages/*.json`）を除きすべて英語で書く
 - コメントは非自明な理由だけを短く書く。仕様をコメントに書き写さない
 - テストは domain/services/api が対象。1 ルール 1 テスト程度に絞る。AI の判断内容は詳細にテストしない
 
