@@ -1,9 +1,11 @@
 import { MOVEMENT_HOP_COST } from "#lib/domain/config.ts";
 import {
+  maxPiecesAt,
   pieceConfig,
   posKey,
   SIDES,
   stackCountForHp,
+  terrainConfig,
   type GameState,
   type Piece,
 } from "#lib/domain/model.ts";
@@ -41,7 +43,11 @@ export class InvariantService {
 
   private static checkPieces(state: GameState): InvariantViolation[] {
     const violations: InvariantViolation[] = [];
-    const panelKeys = new Set(state.panels.map((panel) => posKey(panel.panelPosition)));
+    const panelKeys = new Set(
+      state.panels
+        .filter((panel) => terrainConfig(panel.terrain).passable)
+        .map((panel) => posKey(panel.panelPosition)),
+    );
     const seenIds = new Set<number>();
 
     for (const piece of state.pieces) {
@@ -92,7 +98,7 @@ export class InvariantService {
             violation(
               "piece-off-board",
               `${piece.id}:${field}`,
-              `${label(piece)} ${field}=(${posKey(position)}) is not on the board`,
+              `${label(piece)} ${field}=(${posKey(position)}) is not on a passable panel`,
             ),
           );
         }
@@ -126,7 +132,11 @@ export class InvariantService {
         const mergeable = own.filter((p) => pieceConfig(p.pieceType).mergeable);
         const types = new Set(mergeable.map((p) => p.pieceType));
         const stackCount = own.length - mergeable.length + types.size;
-        const maxPieces = state.turn.maxPiecesPerPanel[player];
+        const maxPieces = maxPiecesAt(
+          pieces[0].panelPosition,
+          state.turn.maxPiecesPerPanel[player],
+          state.homeBases,
+        );
         if (stackCount > maxPieces) {
           violations.push(
             violation(

@@ -10,7 +10,7 @@ beforeEach(() => newGame(4));
 
 describe("CombatService", () => {
   test("both sides deal (attack - defense) * stackCount at once", () => {
-    const a = attacker(1, { stackCount: 3, hp: 30, maxHp: 30 });
+    const a = attacker(1, { stackCount: 3, hp: 30 });
     const d = defender(2, { pieceType: PieceType.ROOK, hp: 10 });
     C.resolveCombat([a], [d]);
     expect(exists(2)).toBe(false);

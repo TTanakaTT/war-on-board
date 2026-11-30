@@ -1,4 +1,5 @@
 import { GameApi } from "#lib/api/GameApi.ts";
+import type { GameMapConfig } from "#lib/domain/config.ts";
 import {
   createPiece,
   opponentOf,
@@ -16,8 +17,13 @@ export { pos } from "#lib/domain/model.ts";
 /** Runs a describe block once per side (player symmetry). */
 export const SIDES = [Player.SELF, Player.OPPONENT] as const;
 
-export function newGame(layer = 4, player: Player = Player.SELF) {
-  GameApi.initializeGame({ layer });
+/** <terrains> are mirrored to the other half, as in a preset map. */
+export function newGame(
+  layer = 4,
+  player: Player = Player.SELF,
+  terrains: GameMapConfig["terrains"] = [],
+) {
+  GameApi.initializeGame({ layer, terrains });
   if (player !== Player.SELF) setTurn({ player });
 }
 
@@ -43,6 +49,16 @@ export function add(
 export function fill(position: PanelPosition, firstId: number, player: Player = Player.SELF) {
   add(firstId, position, player, { pieceType: PieceType.ROOK });
   add(firstId + 1, position, player, { pieceType: PieceType.NOBLE });
+}
+
+/** Three non-mergeable pieces without orders: a full home base. */
+export function fillHomeBase(
+  position: PanelPosition,
+  firstId: number,
+  player: Player = Player.SELF,
+) {
+  fill(position, firstId, player);
+  add(firstId + 2, position, player, { pieceType: PieceType.ROOK });
 }
 
 export const piece = (id: number): Piece => {
