@@ -351,4 +351,16 @@ describe.each(SIDES)("resolveRangedAttacks on terrain (%s)", (player) => {
     expect(piece(1)).toMatchObject({ rangedAttackTargetPosition: undefined, movementPoints: 1 });
     expect(piece(2).hp).toBe(maxHpOf(piece(2)));
   });
+
+  test("a shooter hit by a counterattack keeps its order cleared and movement spent", () => {
+    newGame(4, player);
+    add(1, pos(0, 0), player, {
+      pieceType: PieceType.ARCHER,
+      rangedAttackTargetPosition: pos(0, 2),
+    });
+    add(2, pos(0, 2), opponentOf(player), { pieceType: PieceType.ARCHER });
+    PieceService.resolveRangedAttacks(player);
+    expect(piece(1)).toMatchObject({ rangedAttackTargetPosition: undefined, movementPoints: 0 });
+    expect(piece(1).hp).toBeLessThan(maxHpOf(piece(1)));
+  });
 });
