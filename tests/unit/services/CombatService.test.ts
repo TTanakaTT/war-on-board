@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import { PieceType, Player } from "#lib/domain/model.ts";
+import { pieceConfig, PieceType, Player } from "#lib/domain/model.ts";
 import { CombatService as C } from "#lib/services/CombatService.ts";
-import { add, exists, newGame, panel, piece, pos, setPanel } from "../helpers.ts";
+import { MatchStatsRepository } from "#lib/store.svelte.ts";
+import { add, exists, newGame, panel, piece, pos, setPanel, SIDES } from "../helpers.ts";
 
 const attacker = (id: number, overrides = {}) => add(id, pos(0, 0), Player.SELF, overrides);
 const defender = (id: number, overrides = {}) => add(id, pos(0, 1), Player.OPPONENT, overrides);
@@ -10,7 +11,7 @@ beforeEach(() => newGame(4));
 
 describe("CombatService", () => {
   test("both sides deal (attack - defense) * stackCount at once", () => {
-    const a = attacker(1, { stackCount: 3, hp: 30, maxHp: 30 });
+    const a = attacker(1, { stackCount: 3, hp: 30 });
     const d = defender(2, { pieceType: PieceType.ROOK, hp: 10 });
     C.resolveCombat([a], [d]);
     expect(exists(2)).toBe(false);
@@ -69,5 +70,15 @@ describe("CombatService", () => {
     expect(exists(1)).toBe(true);
     C.distributeDamage([piece(1)], 99);
     expect(exists(1)).toBe(false);
+  });
+});
+
+describe.each(SIDES)("stackCount follows HP (%s)", (player) => {
+  test("damage below a unit boundary drops units and counts them as lost", () => {
+    const unitHp = pieceConfig(PieceType.INFANTRY).maxHp;
+    const target = add(1, pos(0, 1), player, { stackCount: 3 });
+    C.distributeDamage([target], unitHp + 1);
+    expect(piece(1)).toMatchObject({ hp: unitHp * 2 - 1, stackCount: 2 });
+    expect(MatchStatsRepository.get()[player].lostUnitCounts.infantry).toBe(1);
   });
 });

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import {
   isAdjacent,
+  maxHpOf,
   opponentOf,
   pieceConfig,
   PieceType,
@@ -9,7 +10,7 @@ import {
   type PanelPosition,
 } from "#lib/domain/model.ts";
 import { PieceService } from "#lib/services/PieceService.ts";
-import { PanelRepository, PiecesRepository } from "#lib/store.svelte.ts";
+import { MatchStatsRepository, PanelRepository, PiecesRepository } from "#lib/store.svelte.ts";
 import { add, exists, fill, newGame, panel, piece, pos, setPanel, SIDES } from "../helpers.ts";
 
 const onPanel = (p: PanelPosition) => ({ from: p, to: p, progress: 0 });
@@ -82,7 +83,7 @@ describe("merging", () => {
     add(5, pos(0, 0), "self", { pieceType: PieceType.NOBLE });
     add(6, pos(0, 0), "opponent");
     PieceService.mergePiecesAtPosition(pos(0, 0));
-    expect(piece(1)).toMatchObject({ stackCount: 3, hp: 24, maxHp: 30 });
+    expect(piece(1)).toMatchObject({ stackCount: 3, hp: 24 });
     expect(pieceConfig(piece(1).pieceType).attackPowerAgainstPiece).toBe(5);
     expect(wallAttackPower(piece(1))).toBe(3);
     expect([2, 3].some(exists)).toBe(false);
@@ -98,6 +99,16 @@ describe("merging", () => {
     add(6, pos(2, 0), "opponent");
     PieceService.mergeAllPiecesForPlayer("self");
     expect(PiecesRepository.getAll().map((p) => p.id)).toEqual([1, 3, 5, 6]);
+  });
+});
+
+describe.each(SIDES)("merging damaged pieces (%s)", (player) => {
+  test("stackCount comes from pooled HP and the difference counts as lost", () => {
+    add(1, pos(0, 0), player, { stackCount: 2, hp: 11 });
+    add(2, pos(0, 0), player, { hp: 1 });
+    PieceService.mergePiecesAtPosition(pos(0, 0));
+    expect(piece(1)).toMatchObject({ hp: 12, stackCount: 2 });
+    expect(MatchStatsRepository.get()[player].lostUnitCounts.infantry).toBe(1);
   });
 });
 
@@ -128,7 +139,7 @@ describe.each(SIDES)("finalizePlayerMoves (%s)", (player) => {
 
   test("a failed attack stays, clears the order and still spends the hop", () => {
     add(1, pos(0, 0), player, { targetPosition: pos(0, 1) });
-    add(2, pos(0, 1), enemy, { pieceType: PieceType.ROOK, hp: 30, maxHp: 30 });
+    add(2, pos(0, 1), enemy, { pieceType: PieceType.ROOK });
     PieceService.finalizePlayerMoves(player);
     expect(piece(1)).toMatchObject({ panelPosition: pos(0, 0), movementPoints: 0 });
     expect(piece(1).targetPosition).toBeUndefined();
@@ -338,6 +349,6 @@ describe.each(SIDES)("resolveRangedAttacks on terrain (%s)", (player) => {
     add(2, pos(0, 3), opponentOf(player));
     expect(PieceService.resolveRangedAttacks(player)).toEqual([]);
     expect(piece(1)).toMatchObject({ rangedAttackTargetPosition: undefined, movementPoints: 1 });
-    expect(piece(2).hp).toBe(piece(2).maxHp);
+    expect(piece(2).hp).toBe(maxHpOf(piece(2)));
   });
 });

@@ -19,6 +19,32 @@ export const MAP_PREVIEW_WIDTH_PX = 280;
 export const MAP_PREVIEW_ICON_RATIO = 0.6;
 export const LEGEND_ICON_SIZE_PX = 24;
 export const PIECE_PREVIEW_ANIMATION_MS = 1600;
+
+// HP gauges on a piece token: one gauge per unit, stacked behind the front unit's gauge.
+export const HP_GAUGE_WIDTH_PX = 20;
+export const HP_GAUGE_HEIGHT_PX = 4;
+/** Each gauge behind sits this far down and to the right, sinking behind the piece icon. */
+export const HP_GAUGE_STACK_OFFSET_X_PX = 2;
+export const HP_GAUGE_STACK_OFFSET_Y_PX = 3;
+/** Gauges behind the front one are drawn smaller. */
+export const HP_GAUGE_BACK_SCALE = 0.9;
+/** Between the right end of the stacked gauges and the stack badge. */
+export const HP_GAUGE_BADGE_GAP_PX = 2;
+/** Gauges stop growing here; the badge still shows the full stackCount. */
+export const HP_GAUGE_MAX_VISIBLE = 3;
+/** HP going down, including a lost unit's gauge emptying before it falls away. */
+export const HP_GAUGE_DAMAGE_MS = 600;
+/** The damaged part lingers in the damage color before shrinking. */
+export const HP_GAUGE_TRAIL_DELAY_MS = 450;
+export const HP_GAUGE_TRAIL_MS = 400;
+export const HP_GAUGE_DROP_MS = 250;
+export const HP_GAUGE_DROP_DISTANCE_PX = 6;
+export const HP_GAUGE_SHIFT_MS = 200;
+export const HP_GAUGE_JOIN_MS = 300;
+export const HP_GAUGE_JOIN_STAGGER_MS = 100;
+export const HP_GAUGE_JOIN_DISTANCE_PX = 6;
+export const STACK_BADGE_POP_MS = 250;
+export const STACK_BADGE_POP_SCALE = 1.6;
 export const DRAWER_WIDTH_TRANSITION_MS = 200;
 
 // Drawer widths in Tailwind spacing units. Chrome = borders (0.5) + padding (p-4: 8), plus the

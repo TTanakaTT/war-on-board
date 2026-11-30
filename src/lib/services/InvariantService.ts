@@ -4,6 +4,7 @@ import {
   pieceConfig,
   posKey,
   SIDES,
+  stackCountForHp,
   terrainConfig,
   type GameState,
   type Piece,
@@ -61,12 +62,14 @@ export class InvariantService {
       }
       seenIds.add(piece.id);
 
-      if (!(piece.hp > 0 && piece.hp <= piece.maxHp + EPSILON)) {
+      if (!(
+        piece.stackCount >= 1 && piece.stackCount === stackCountForHp(piece.pieceType, piece.hp)
+      )) {
         violations.push(
           violation(
             "piece-hp-out-of-range",
             `${piece.id}`,
-            `${label(piece)} hp=${piece.hp} maxHp=${piece.maxHp}`,
+            `${label(piece)} hp=${piece.hp} stackCount=${piece.stackCount}`,
           ),
         );
       }
