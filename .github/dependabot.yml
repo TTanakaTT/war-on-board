@@ -46,6 +46,11 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    # CodeQL fails when its steps run different versions, so bump them together.
+    groups:
+      codeql-action:
+        patterns:
+          - github/codeql-action*
 
   - package-ecosystem: docker
     directory: /
