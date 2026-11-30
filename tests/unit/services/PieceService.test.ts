@@ -10,7 +10,7 @@ import {
   type PanelPosition,
 } from "#lib/domain/model.ts";
 import { PieceService } from "#lib/services/PieceService.ts";
-import { PanelRepository, PiecesRepository } from "#lib/store.svelte.ts";
+import { MatchStatsRepository, PanelRepository, PiecesRepository } from "#lib/store.svelte.ts";
 import { add, exists, fill, newGame, panel, piece, pos, setPanel, SIDES } from "../helpers.ts";
 
 const onPanel = (p: PanelPosition) => ({ from: p, to: p, progress: 0 });
@@ -99,6 +99,16 @@ describe("merging", () => {
     add(6, pos(2, 0), "opponent");
     PieceService.mergeAllPiecesForPlayer("self");
     expect(PiecesRepository.getAll().map((p) => p.id)).toEqual([1, 3, 5, 6]);
+  });
+});
+
+describe.each(SIDES)("merging damaged pieces (%s)", (player) => {
+  test("stackCount comes from pooled HP and the difference counts as lost", () => {
+    add(1, pos(0, 0), player, { stackCount: 2, hp: 11 });
+    add(2, pos(0, 0), player, { hp: 1 });
+    PieceService.mergePiecesAtPosition(pos(0, 0));
+    expect(piece(1)).toMatchObject({ hp: 12, stackCount: 2 });
+    expect(MatchStatsRepository.get()[player].lostUnitCounts.infantry).toBe(1);
   });
 });
 

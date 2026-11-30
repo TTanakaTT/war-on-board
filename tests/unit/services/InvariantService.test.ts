@@ -34,6 +34,11 @@ describe("InvariantService", () => {
     ],
     ["mixed players", [piece(1), piece(2, { player: "opponent" })], ["mixed-players-on-panel:0,0"]],
     ["no HP", [piece(1, { hp: 0 })], ["piece-hp-out-of-range:1"]],
+    [
+      "HP not matching stackCount",
+      [piece(1, { stackCount: 3, hp: 15 })],
+      ["piece-hp-out-of-range:1"],
+    ],
     ["negative points", [piece(1, { movementPoints: -1 })], ["movement-points-out-of-range:1"]],
     ["duplicate ids", [piece(1), piece(1, { panelPosition: pos(0, 1) })], ["duplicate-piece-id:1"]],
     [
