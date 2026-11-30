@@ -340,8 +340,10 @@
               y={yAt("left", tick)}
               text-anchor="end"
               dominant-baseline="middle"
-              class="fill-onsurface dark:fill-onsurface-dark">{tick}</text
+              class="fill-onsurface dark:fill-onsurface-dark"
             >
+              {tick}
+            </text>
           {/each}
 
           {#each axes.right?.ticks ?? [] as tick (tick)}
@@ -349,8 +351,10 @@
               x={plotRight + HISTORY_CHART_LABEL_GAP_PX}
               y={yAt("right", tick)}
               dominant-baseline="middle"
-              class="fill-onsurface dark:fill-onsurface-dark">{tick}</text
+              class="fill-onsurface dark:fill-onsurface-dark"
             >
+              {tick}
+            </text>
           {/each}
 
           {#each xTicks as tick (tick.index)}
@@ -359,8 +363,10 @@
               y={plotBottom + HISTORY_CHART_LABEL_GAP_PX}
               text-anchor="middle"
               dominant-baseline="hanging"
-              class="fill-onsurface dark:fill-onsurface-dark">{tick.turn}</text
+              class="fill-onsurface dark:fill-onsurface-dark"
             >
+              {tick.turn}
+            </text>
           {/each}
           <text
             x={plotRight}
@@ -368,8 +374,9 @@
             text-anchor="end"
             dominant-baseline="text-after-edge"
             class="fill-onsurface dark:fill-onsurface-dark font-semibold"
-            >{m.history_turn_label()}</text
           >
+            {m.history_turn_label()}
+          </text>
 
           {#each series as line (line.id)}
             <polyline
