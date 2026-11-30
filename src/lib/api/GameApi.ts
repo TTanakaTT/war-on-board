@@ -61,6 +61,8 @@ const isSide = (value: unknown) => value === Player.SELF || value === Player.OPP
  * - Attackers enter only when no enemy pieces and no wall remain, in order sequence, up to
  *   maxPiecesPerPanel. Ranged attacks never enter; out-of-range defenders do not counter.
  * - Home base panels (either side's) hold HOME_BASE_EXTRA_MAX_PIECES more pieces for both players.
+ * - stackCount follows HP (stackCountForHp); units lost to damage or to merging damaged pieces
+ *   count as lost units.
  */
 export class GameApi {
   /** A preset map (GAME_MAP_CONFIGS) or a plain board of <layer>. */
