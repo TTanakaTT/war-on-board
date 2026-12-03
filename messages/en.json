@@ -84,11 +84,7 @@
   "civilization_title": "Civilization",
   "civilization_level": "Lv.{level}",
   "civilization_open": "{player} civilization",
-  "civilization_category_combat": "Combat",
-  "civilization_category_economy": "Economy",
-  "civilization_category_fortification": "Fortification",
   "civilization_achieved": "Achieved",
-  "civilization_unlocks_title": "Units to generate",
   "civilization_condition_combat_units": "{threshold}+ combat units on the board",
   "civilization_condition_lost_units": "{threshold}+ units lost by both sides",
   "civilization_condition_max_resource_panels": "{threshold} panels at max [resource]",
@@ -101,5 +97,6 @@
   "civilization_bonus_resources": "Noble [resource] gain +{amount}",
   "civilization_bonus_max_wall_panels": "Rook attack on [wall] +{percent}%",
   "civilization_bonus_total_wall": "Rook [wall] gain +{amount}, panel max [wall] +{capAmount}",
-  "piece_locked": "Unlocked at Lv.{level}"
+  "piece_locked": "Unlocked at Lv.{level}",
+  "civilization_level_prefix": "Lv."
 }

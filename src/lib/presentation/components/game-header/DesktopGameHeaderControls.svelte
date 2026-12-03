@@ -10,6 +10,7 @@
   import IconButton from "#lib/presentation/components/primitives/IconButton.svelte";
   import EndTurnButton from "./EndTurnButton.svelte";
   import GeneratePieceButton from "./GeneratePieceButton.svelte";
+  import CivilizationLevelBadge from "./CivilizationLevelBadge.svelte";
   import PlayerIdentityBadge from "./PlayerIdentityBadge.svelte";
   import { m } from "#lib/paraglide/messages.js";
 
@@ -65,6 +66,7 @@
   {compact}
   previewCost={currentPlayer === PlayerEnum.SELF ? hoveredGenerationCost : undefined}
 />
+<CivilizationLevelBadge player="self" label={selfLabel} />
 
 <div title={compact ? generationModeLabel : undefined} aria-label={generationModeLabel}>
   <AppButton
@@ -122,5 +124,6 @@
   {compact}
   previewCost={currentPlayer === PlayerEnum.OPPONENT ? hoveredGenerationCost : undefined}
 />
+<CivilizationLevelBadge player="opponent" label={opponentLabel} />
 
 <IconButton icon="exit_to_app" label={m.leave_match()} onclick={onOpenLeaveDialog} />

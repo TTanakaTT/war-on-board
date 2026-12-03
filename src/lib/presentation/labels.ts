@@ -1,8 +1,4 @@
-import {
-  CIVILIZATION_BONUSES,
-  CIVILIZATION_CONDITIONS,
-  type CivilizationCategory,
-} from "#lib/domain/config.ts";
+import { CIVILIZATION_BONUSES, CIVILIZATION_CONDITIONS } from "#lib/domain/config.ts";
 import {
   AiStrength,
   type CivilizationConditionId,
@@ -91,12 +87,6 @@ export function visiblePieceTypeCounts(counts: readonly PieceTypeCount[]): Piece
 
 const percent = (rate: number) => Math.round(rate * 100);
 
-const CIVILIZATION_CATEGORY_LABELS: Record<CivilizationCategory, () => string> = {
-  combat: m.civilization_category_combat,
-  economy: m.civilization_category_economy,
-  fortification: m.civilization_category_fortification,
-};
-
 /** Texts may hold [resource] / [wall] tokens, shown as icons (IconText). */
 const CIVILIZATION_CONDITION_LABELS: Record<
   CivilizationConditionId,
@@ -164,9 +154,6 @@ const CIVILIZATION_CONDITION_LABELS: Record<
       }),
   },
 };
-
-export const civilizationCategoryLabel = (category: CivilizationCategory) =>
-  CIVILIZATION_CATEGORY_LABELS[category]();
 
 export const civilizationConditionLabel = (id: CivilizationConditionId) =>
   CIVILIZATION_CONDITION_LABELS[id].condition();

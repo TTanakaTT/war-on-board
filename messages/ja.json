@@ -84,11 +84,7 @@
   "civilization_title": "文明",
   "civilization_level": "Lv.{level}",
   "civilization_open": "{player}の文明",
-  "civilization_category_combat": "戦闘",
-  "civilization_category_economy": "内政",
-  "civilization_category_fortification": "防衛",
   "civilization_achieved": "達成",
-  "civilization_unlocks_title": "生産できるユニット",
   "civilization_condition_combat_units": "盤面の戦闘ユニット {threshold}以上",
   "civilization_condition_lost_units": "敵味方の死亡数 {threshold}以上",
   "civilization_condition_max_resource_panels": "[resource]が最大のパネル {threshold}つ",
@@ -101,5 +97,6 @@
   "civilization_bonus_resources": "貴族の[resource]向上 +{amount}",
   "civilization_bonus_max_wall_panels": "[wall]上のルークの攻撃力 +{percent}%",
   "civilization_bonus_total_wall": "ルークの[wall]向上 +{amount}・パネルの最大[wall] +{capAmount}",
-  "piece_locked": "Lv.{level}で解放"
+  "piece_locked": "Lv.{level}で解放",
+  "civilization_level_prefix": "Lv."
 }

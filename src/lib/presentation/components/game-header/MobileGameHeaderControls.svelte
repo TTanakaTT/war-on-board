@@ -6,6 +6,7 @@
   import IconButton from "#lib/presentation/components/primitives/IconButton.svelte";
   import EndTurnButton from "./EndTurnButton.svelte";
   import GeneratePieceButton from "./GeneratePieceButton.svelte";
+  import CivilizationLevelBadge from "./CivilizationLevelBadge.svelte";
   import PlayerIdentityBadge from "./PlayerIdentityBadge.svelte";
 
   let {
@@ -67,6 +68,7 @@
       previewCost={currentPlayer === PlayerEnum.OPPONENT ? hoveredGenerationCost : undefined}
       additionalClass="h-10 w-fit min-w-0 px-2 py-1"
     />
+    <CivilizationLevelBadge player="opponent" label={opponentLabel} additionalClass="h-10" />
 
     <AppButton
       additionalClass="mt-0 mb-0 h-10 w-10 shrink-0 rounded-2xl px-0"
@@ -97,7 +99,7 @@
     {/if}
   </div>
 
-  <div class="grid grid-cols-[auto_auto_auto] items-center justify-start gap-2">
+  <div class="grid grid-cols-[auto_auto_auto_auto] items-center justify-start gap-2">
     <PlayerIdentityBadge
       player="self"
       label={selfLabel}
@@ -106,6 +108,7 @@
       previewCost={currentPlayer === PlayerEnum.SELF ? hoveredGenerationCost : undefined}
       additionalClass="h-10 w-fit min-w-0 px-2 py-1"
     />
+    <CivilizationLevelBadge player="self" label={selfLabel} additionalClass="h-10" />
 
     <EndTurnButton compact={true} additionalClass="mt-0 mb-0 h-10 w-10 rounded-2xl px-0 py-0" />
 

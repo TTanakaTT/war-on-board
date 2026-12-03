@@ -129,22 +129,20 @@ export const HOME_BASE_EXTRA_MAX_PIECES = 1;
 /** Movement points per panel; banked points are capped at max(movement, MOVEMENT_HOP_COST). */
 export const MOVEMENT_HOP_COST = 1;
 
-export type CivilizationCategory = "combat" | "economy" | "fortification";
-
 // Key order is the display and evaluation order. Each achieved condition raises the level by 1.
 export const CIVILIZATION_CONDITIONS = {
   /** Own combat units on the board (stackCount summed). */
-  combatUnits: { category: "combat", threshold: 5 },
+  combatUnits: { threshold: 5 },
   /** Units lost by both sides (stackCount summed). */
-  lostUnits: { category: "combat", threshold: 10 },
+  lostUnits: { threshold: 10 },
   /** Own panels (home base included) at the resource cap. */
-  maxResourcePanels: { category: "economy", threshold: 3 },
-  resources: { category: "economy", threshold: 50 },
+  maxResourcePanels: { threshold: 3 },
+  resources: { threshold: 50 },
   /** Own panels (home base included) at the wall cap. */
-  maxWallPanels: { category: "fortification", threshold: 3 },
+  maxWallPanels: { threshold: 3 },
   /** Wall summed over own panels (home base included). */
-  totalWall: { category: "fortification", threshold: 40 },
-} as const satisfies Record<string, { category: CivilizationCategory; threshold: number }>;
+  totalWall: { threshold: 40 },
+} as const satisfies Record<string, { threshold: number }>;
 
 export const CIVILIZATION_BONUSES = {
   combatUnits: { infantryCostReduction: 1 },
