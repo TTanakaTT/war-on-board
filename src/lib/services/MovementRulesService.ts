@@ -15,6 +15,7 @@ import {
 } from "#lib/domain/model.ts";
 import { HomeBaseRepository, PanelRepository, PiecesRepository } from "#lib/store.svelte.ts";
 import { PanelsService } from "#lib/services/PanelService.ts";
+import { CivilizationService } from "#lib/services/CivilizationService.ts";
 
 /**
  * What a piece does at the end of its owner's turn. `path` is this turn's panels in order.
@@ -493,9 +494,9 @@ export class MovementRulesService {
     return this.hasEnemyWall(position, player);
   }
 
-  /** Every defender's defense must be <= the attacker's raw (unmerged) attack. */
+  /** Every defender's defense must be <= the attacker's raw (unmerged) attack with bonuses. */
   static canDefeatAllDefenders(attacker: Piece, defenders: Piece[]): boolean {
-    const attack = pieceConfig(attacker.pieceType).attackPowerAgainstPiece;
+    const attack = CivilizationService.attackOf(attacker);
     return defenders.every((defender) => pieceConfig(defender.pieceType).defense <= attack);
   }
 

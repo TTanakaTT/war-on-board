@@ -16,6 +16,7 @@ import keyboardArrowLeft from "@material-symbols/svg-400/outlined/keyboard_arrow
 import keyboardArrowRight from "@material-symbols/svg-400/outlined/keyboard_arrow_right.svg?raw";
 import landscape from "@material-symbols/svg-400/outlined/landscape.svg?raw";
 import landscape2 from "@material-symbols/svg-400/outlined/landscape_2.svg?raw";
+import lock from "@material-symbols/svg-400/outlined/lock.svg?raw";
 import menu from "@material-symbols/svg-400/outlined/menu.svg?raw";
 import shield from "@material-symbols/svg-400/outlined/shield.svg?raw";
 import skipNext from "@material-symbols/svg-400/outlined/skip_next.svg?raw";
@@ -43,6 +44,7 @@ const MATERIAL_ICON_SOURCES = {
   keyboard_arrow_right: keyboardArrowRight,
   landscape,
   landscape_2: landscape2,
+  lock,
   menu,
   shield,
   skip_next: skipNext,

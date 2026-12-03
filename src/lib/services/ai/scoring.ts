@@ -1,6 +1,7 @@
-import { PASSIVE_RESOURCE_CAP, PASSIVE_WALL_CAP } from "#lib/domain/config.ts";
 import {
   pieceConfig,
+  resourceCap,
+  wallCap,
   samePos,
   type GameState,
   type Panel,
@@ -113,7 +114,8 @@ function scoreHomeSideGrowth(
   const type = piece.pieceType;
   if (type !== "rook" && type !== "noble") return 0;
 
-  const cap = type === "rook" ? PASSIVE_WALL_CAP : PASSIVE_RESOURCE_CAP;
+  const achieved = state.turn.achievedConditions[piece.player] ?? [];
+  const cap = type === "rook" ? wallCap(achieved) : resourceCap(achieved);
   const growth = (p: Panel) => (type === "rook" ? p.wall : p.resource);
   const priority = (p: Panel) =>
     (cap - growth(p)) * 24 - homeDistance(state, piece.player, p.panelPosition) * 12;

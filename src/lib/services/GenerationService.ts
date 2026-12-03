@@ -1,6 +1,7 @@
 import { RESOURCE_THRESHOLD_FOR_GENERATION } from "#lib/domain/config.ts";
 import {
   createPiece,
+  pieceCost,
   isInTransit,
   maxPiecesAt,
   opponentOf,
@@ -17,6 +18,7 @@ import {
   PiecesRepository,
   TurnRepository,
 } from "#lib/store.svelte.ts";
+import { CivilizationService } from "#lib/services/CivilizationService.ts";
 import { MovementRulesService, type EndOfTurnPlan } from "#lib/services/MovementRulesService.ts";
 import { PieceService } from "#lib/services/PieceService.ts";
 
@@ -99,7 +101,7 @@ export class GenerationService {
     position?: PanelPosition,
   ): PanelPosition | null {
     const turn = TurnRepository.get();
-    const cost = pieceConfig(pieceType).cost;
+    const cost = pieceCost(pieceType, CivilizationService.achieved(turn.player));
     const resources = turn.resources[turn.player] ?? 0;
     if (resources < cost) return null;
 

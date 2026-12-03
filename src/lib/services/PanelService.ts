@@ -21,6 +21,7 @@ import {
   type PieceType,
 } from "#lib/domain/model.ts";
 import { PanelRepository, PiecesRepository } from "#lib/store.svelte.ts";
+import { CivilizationService } from "#lib/services/CivilizationService.ts";
 
 /** Movement costs are multiples of half a point; this absorbs float noise when comparing sums. */
 const COST_EPSILON = 1e-9;
@@ -324,9 +325,8 @@ export class PanelsService {
       PanelRepository.getAll().map((p) => {
         const pieces = PiecesRepository.getPiecesByPosition(p.panelPosition);
         return {
-          ...p,
+          ...(pieces.length > 0 ? CivilizationService.withOwner(p, pieces[0].player) : p),
           panelState: pieces.length > 0 ? PanelState.OCCUPIED : PanelState.UNOCCUPIED,
-          player: pieces.length > 0 ? pieces[0].player : p.player,
         };
       }),
     );

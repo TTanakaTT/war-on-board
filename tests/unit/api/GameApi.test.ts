@@ -390,7 +390,7 @@ describe.each(SIDES)("endTurn (%s)", (player) => {
     start();
     setPanel(pos(0, 0), { resource: 4 });
     setPanel(pos(0, 1), { wall: 4 });
-    setPanel(pos(1, 0), { wall: 7 });
+    setPanel(pos(1, 0), { wall: 7, player: enemy });
     add(1, pos(0, 0), enemy, { pieceType: PieceType.NOBLE });
     add(2, pos(0, 1), enemy, { pieceType: PieceType.ROOK });
     add(3, pos(1, 0), enemy, { pieceType: PieceType.ROOK });

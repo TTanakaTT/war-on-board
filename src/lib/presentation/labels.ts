@@ -1,5 +1,11 @@
 import {
+  CIVILIZATION_BONUSES,
+  CIVILIZATION_CONDITIONS,
+  type CivilizationCategory,
+} from "#lib/domain/config.ts";
+import {
   AiStrength,
+  type CivilizationConditionId,
   Player,
   type GameMapId,
   type PieceType,
@@ -82,3 +88,88 @@ export function visiblePieceTypeCounts(counts: readonly PieceTypeCount[]): Piece
   const nonZero = counts.filter((c) => c.count > 0);
   return nonZero.length > 0 ? nonZero : counts.slice(0, 1);
 }
+
+const percent = (rate: number) => Math.round(rate * 100);
+
+const CIVILIZATION_CATEGORY_LABELS: Record<CivilizationCategory, () => string> = {
+  combat: m.civilization_category_combat,
+  economy: m.civilization_category_economy,
+  fortification: m.civilization_category_fortification,
+};
+
+/** Texts may hold [resource] / [wall] tokens, shown as icons (IconText). */
+const CIVILIZATION_CONDITION_LABELS: Record<
+  CivilizationConditionId,
+  { condition: () => string; bonus: () => string }
+> = {
+  combatUnits: {
+    condition: () =>
+      m.civilization_condition_combat_units({
+        threshold: CIVILIZATION_CONDITIONS.combatUnits.threshold,
+      }),
+    bonus: () =>
+      m.civilization_bonus_combat_units({
+        amount: CIVILIZATION_BONUSES.combatUnits.infantryCostReduction,
+      }),
+  },
+  lostUnits: {
+    condition: () =>
+      m.civilization_condition_lost_units({
+        threshold: CIVILIZATION_CONDITIONS.lostUnits.threshold,
+      }),
+    bonus: () =>
+      m.civilization_bonus_lost_units({
+        percent: percent(CIVILIZATION_BONUSES.lostUnits.combatUnitAttackRate),
+      }),
+  },
+  maxResourcePanels: {
+    condition: () =>
+      m.civilization_condition_max_resource_panels({
+        threshold: CIVILIZATION_CONDITIONS.maxResourcePanels.threshold,
+      }),
+    bonus: () =>
+      m.civilization_bonus_max_resource_panels({
+        amount: CIVILIZATION_BONUSES.maxResourcePanels.resourceCapIncrease,
+      }),
+  },
+  resources: {
+    condition: () =>
+      m.civilization_condition_resources({
+        threshold: CIVILIZATION_CONDITIONS.resources.threshold,
+      }),
+    bonus: () =>
+      m.civilization_bonus_resources({
+        amount: CIVILIZATION_BONUSES.resources.nobleResourceGainIncrease,
+      }),
+  },
+  maxWallPanels: {
+    condition: () =>
+      m.civilization_condition_max_wall_panels({
+        threshold: CIVILIZATION_CONDITIONS.maxWallPanels.threshold,
+      }),
+    bonus: () =>
+      m.civilization_bonus_max_wall_panels({
+        percent: percent(CIVILIZATION_BONUSES.maxWallPanels.rookOnWallAttackRate),
+      }),
+  },
+  totalWall: {
+    condition: () =>
+      m.civilization_condition_total_wall({
+        threshold: CIVILIZATION_CONDITIONS.totalWall.threshold,
+      }),
+    bonus: () =>
+      m.civilization_bonus_total_wall({
+        amount: CIVILIZATION_BONUSES.totalWall.rookWallGainIncrease,
+        capAmount: CIVILIZATION_BONUSES.totalWall.wallCapIncrease,
+      }),
+  },
+};
+
+export const civilizationCategoryLabel = (category: CivilizationCategory) =>
+  CIVILIZATION_CATEGORY_LABELS[category]();
+
+export const civilizationConditionLabel = (id: CivilizationConditionId) =>
+  CIVILIZATION_CONDITION_LABELS[id].condition();
+
+export const civilizationBonusLabel = (id: CivilizationConditionId) =>
+  CIVILIZATION_CONDITION_LABELS[id].bonus();
