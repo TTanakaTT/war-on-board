@@ -1,8 +1,11 @@
 @import "tailwindcss";
+@import "@fontsource-variable/noto-serif/wdth.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  --font-numeral: "Noto Serif Variable", serif;
+
   --color-primary: var(--color-lime-600);
   --color-primary-dark: var(--color-lime-600);
   --color-primary-variant: var(--color-lime-400);

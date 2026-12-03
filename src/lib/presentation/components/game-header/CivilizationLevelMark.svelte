@@ -2,9 +2,8 @@
   import { fly } from "svelte/transition";
   import { CIVILIZATION_MAX_LEVEL } from "#lib/domain/model.ts";
   import Icon from "#lib/presentation/components/primitives/Icon.svelte";
-  import { romanNumeral } from "#lib/presentation/labels.ts";
+  import { NUMERAL_CLASS, romanNumeral } from "#lib/presentation/labels.ts";
   import { LEVEL_UP_ANIMATION_MS, LEVEL_UP_NUMBER_TRAVEL_PX } from "#lib/presentation/layout.ts";
-  import { LevelNumeralStyleRepository } from "#lib/store.svelte.ts";
 
   let {
     level,
@@ -20,13 +19,11 @@
     fixedWidth?: boolean;
     animated?: boolean;
   } = $props();
-
-  let fontClass = $derived(LevelNumeralStyleRepository.isSerif() ? "font-serif" : "");
 </script>
 
 <span class="inline-flex items-center {gapClass}">
   <Icon icon="account_balance" size={iconSize} />
-  <span class="grid justify-items-center overflow-hidden {fontClass}">
+  <span class="{NUMERAL_CLASS} grid justify-items-center overflow-hidden">
     {#if fixedWidth}
       <span class="invisible col-start-1 row-start-1" aria-hidden="true">
         {romanNumeral(CIVILIZATION_MAX_LEVEL)}

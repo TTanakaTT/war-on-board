@@ -93,6 +93,9 @@ const ROMAN_NUMERALS: [number, string][] = [
   [1, "I"],
 ];
 
+/** Condensed serif keeps Roman numerals narrow next to the badges' Arabic numerals. */
+export const NUMERAL_CLASS = "font-numeral font-stretch-extra-condensed tracking-tighter";
+
 /** Levels are shown in Roman numerals so they never read as resource counts. */
 export function romanNumeral(value: number): string {
   let rest = value;

@@ -19,14 +19,11 @@
     civilizationConditionLabel,
     pieceTypeLabel,
     playerDisplayName,
+    NUMERAL_CLASS,
     romanNumeral,
   } from "#lib/presentation/labels.ts";
   import { CivilizationService } from "#lib/services/CivilizationService.ts";
-  import {
-    CivilizationDialogRepository,
-    LevelNumeralStyleRepository,
-    MatchControlRepository,
-  } from "#lib/store.svelte.ts";
+  import { CivilizationDialogRepository, MatchControlRepository } from "#lib/store.svelte.ts";
   import CivilizationLevelMark from "#lib/presentation/components/game-header/CivilizationLevelMark.svelte";
 
   const TITLE_ID = "civilization-dialog-title";
@@ -35,7 +32,6 @@
   );
 
   let dialog = $state<HTMLDialogElement | undefined>(undefined);
-  let numeralFontClass = $derived(LevelNumeralStyleRepository.isSerif() ? "font-serif" : "");
   let openSide = $derived(CivilizationDialogRepository.getSide());
   let matchControl = $derived(MatchControlRepository.get());
   let achieved = $derived(openSide ? CivilizationService.achieved(openSide) : []);
@@ -103,7 +99,7 @@
           >
             <CivilizationLevelMark {level} iconSize={24} gapClass="gap-1" />
             <span class="text-base font-semibold opacity-60">
-              /<span class={numeralFontClass}>{romanNumeral(CIVILIZATION_MAX_LEVEL)}</span>
+              /<span class={NUMERAL_CLASS}>{romanNumeral(CIVILIZATION_MAX_LEVEL)}</span>
             </span>
           </span>
         </div>
@@ -169,15 +165,6 @@
             </div>
           {/each}
         </div>
-
-        <!-- PROTOTYPE ONLY: compares level numeral fonts. -->
-        <button
-          type="button"
-          class="border-outline dark:border-outline-dark cursor-pointer self-start rounded-lg border px-2 py-1 text-xs"
-          onclick={() => LevelNumeralStyleRepository.toggle()}
-        >
-          Numeral font: {LevelNumeralStyleRepository.isSerif() ? "serif" : "default"} (tap to switch)
-        </button>
       </div>
     </div>
   {/if}
