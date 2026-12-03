@@ -675,6 +675,11 @@ describe("state snapshots", () => {
     ["a piece on a mountain", (s) => (s.panels.find(isAt(0, 0))!.terrain = Terrain.MOUNTAIN)],
     ["an unknown terrain", (s) => (s.panels[0].terrain = "swamp" as never)],
     ["a negative hop progress", (s) => (s.pieces[0].hopProgress = -1)],
+    ["an unknown civilization condition", (s) => (s.turn.achievedConditions.self = ["x" as never])],
+    [
+      "a duplicated civilization condition",
+      (s) => (s.turn.achievedConditions.opponent = ["resources", "resources"]),
+    ],
   ])("loadGameState rejects %s", (_, corrupt) => {
     newGame();
     add(1, pos(0, 0));
