@@ -58,8 +58,8 @@
   <IconButton icon="exit_to_app" label={m.leave_match()} onclick={onOpenLeaveDialog} />
 </div>
 
-<div class="flex min-h-26 flex-col items-start gap-1 px-12 py-1">
-  <div class="relative flex items-center gap-2">
+<div class="relative flex min-h-26 flex-col items-start gap-1 px-12 py-1">
+  <div class="flex items-center gap-2">
     <PlayerIdentityBadge
       player="opponent"
       label={opponentLabel}
@@ -84,10 +84,10 @@
     </AppButton>
 
     {#if isGenerateMenuOpen}
-      <!-- Spans the badge row below it, which always fits the viewport. -->
-      <div class="pointer-events-none absolute inset-x-0 top-full z-30 mt-2">
+      <!-- Opens below the header, within its side padding, so it never covers the header buttons. -->
+      <div class="pointer-events-none absolute inset-x-12 top-full z-30 mt-2">
         <div
-          class="bg-surface/95 dark:bg-surface-dark/95 border-outline dark:border-outline-dark pointer-events-auto w-full rounded-2xl border px-2 py-2 shadow-lg backdrop-blur-sm"
+          class="bg-surface/95 dark:bg-surface-dark/95 border-outline dark:border-outline-dark pointer-events-auto w-max max-w-full rounded-2xl border px-2 py-2 shadow-lg backdrop-blur-sm"
         >
           <div class="flex flex-wrap items-center justify-start gap-2">
             {#each generateMenuPieceTypes as pieceType (pieceConfig(pieceType).iconName)}
