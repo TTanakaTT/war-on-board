@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { GameApi } from "#lib/api/GameApi.ts";
   import { CIVILIZATION_CONDITIONS } from "#lib/domain/config.ts";
   import {
     CIVILIZATION_CONDITION_IDS,
@@ -98,8 +97,9 @@
             aria-label={m.civilization_level({ level })}
           >
             <CivilizationLevelMark {level} iconSize={24} gapClass="gap-1" />
-            <span class="text-base font-semibold opacity-60">
-              /<span class={NUMERAL_CLASS}>{romanNumeral(CIVILIZATION_MAX_LEVEL)}</span>
+            <span class="ms-1 flex items-baseline gap-1 text-base font-semibold opacity-60">
+              <span>/</span>
+              <span class={NUMERAL_CLASS}>{romanNumeral(CIVILIZATION_MAX_LEVEL)}</span>
             </span>
           </span>
         </div>
@@ -128,14 +128,6 @@
                 <span class="text-sm font-semibold tabular-nums">
                   {Math.min(CivilizationService.progress(side, id), threshold)}/{threshold}
                 </span>
-                <!-- PROTOTYPE ONLY: achieve at once to try the effects. -->
-                <button
-                  type="button"
-                  class="border-outline dark:border-outline-dark cursor-pointer rounded-lg border px-2 py-1 text-xs"
-                  onclick={() => GameApi.debugAchieveCondition(side, id)}
-                >
-                  Achieve
-                </button>
               {/if}
             </div>
           {/each}

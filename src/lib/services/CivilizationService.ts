@@ -92,7 +92,7 @@ export class CivilizationService {
     }
   }
 
-  static achieve(player: Player, id: CivilizationConditionId): void {
+  private static achieve(player: Player, id: CivilizationConditionId): void {
     const turn = TurnRepository.get();
     TurnRepository.set({
       ...turn,

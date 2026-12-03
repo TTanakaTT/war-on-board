@@ -27,7 +27,6 @@ import {
   type PanelPosition,
   type Piece,
   type PieceType,
-  type CivilizationConditionId,
   type Result,
   type TurnEndResult,
 } from "#lib/domain/model.ts";
@@ -67,6 +66,10 @@ const isSide = (value: unknown) => value === Player.SELF || value === Player.OPP
  * - Home base panels (either side's) hold HOME_BASE_EXTRA_MAX_PIECES more pieces for both players.
  * - stackCount follows HP (stackCountForHp); units lost to damage or to merging damaged pieces
  *   count as lost units.
+ * - Civilization: each side's level is 1 + its achieved conditions (CIVILIZATION_CONDITIONS),
+ *   checked for both sides after generatePiece and endTurn and never lost. Levels unlock piece
+ *   types (requiredLevel); conditions grant bonuses. Panel caps are per side, and a panel that
+ *   changes owner is lowered to its new owner's caps.
  */
 export class GameApi {
   /** A preset map (GAME_MAP_CONFIGS) or a plain board of <layer>. */
@@ -186,17 +189,6 @@ export class GameApi {
     if (!spawned) return fail(ActionError.NO_GENERATION_PANEL);
     PieceService.mergePiecesAtPosition(spawned);
     CivilizationService.checkAchievements();
-    return this.ok();
-  }
-
-  /** PROTOTYPE ONLY: achieves a civilization condition at once to try its effects. */
-  static debugAchieveCondition(
-    player: Player,
-    id: CivilizationConditionId,
-  ): Result<GameActionResult> {
-    if (CivilizationService.achieved(player).includes(id))
-      return fail(ActionError.INVALID_GAME_STATE);
-    CivilizationService.achieve(player, id);
     return this.ok();
   }
 
