@@ -25,7 +25,6 @@
   import { CivilizationDialogRepository, MatchControlRepository } from "#lib/store.svelte.ts";
   import CivilizationLevelMark from "#lib/presentation/components/game-header/CivilizationLevelMark.svelte";
 
-  const TITLE_ID = "civilization-dialog-title";
   const UNLOCK_LEVELS = [...new Set(PIECE_TYPES.map((t) => pieceConfig(t).requiredLevel))].sort(
     (a, b) => a - b,
   );
@@ -61,7 +60,7 @@
 <dialog
   bind:this={dialog}
   aria-modal="true"
-  aria-labelledby={TITLE_ID}
+  aria-label={m.civilization_title()}
   class="fixed inset-0 z-2000 m-0 h-full max-h-none w-full max-w-none border-0 bg-transparent p-4"
   oncancel={handleCancel}
 >
@@ -71,20 +70,7 @@
       <div
         class="bg-surface dark:bg-surface-dark text-onsurface dark:text-onsurface-dark flex max-h-[85vh] w-full flex-col gap-4 overflow-y-auto rounded-2xl p-4 shadow-2xl sm:max-w-xl"
       >
-        <div class="grid min-h-8 w-full grid-cols-[3rem_minmax(0,1fr)_3rem] items-center gap-3">
-          <div aria-hidden="true"></div>
-          <h2 id={TITLE_ID} class="text-center text-2xl leading-none font-bold">
-            {m.civilization_title()}
-          </h2>
-          <IconButton
-            icon="close"
-            label={m.close_dialog()}
-            onclick={close}
-            additionalClass="place-self-center justify-self-end"
-          />
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
           <HorizontalRadioGroup
             options={sideOptions}
             value={side}
@@ -94,7 +80,7 @@
           />
           <span
             class="flex items-baseline text-2xl leading-none font-bold"
-            aria-label={m.civilization_level({ level })}
+            aria-label={m.civilization_level({ level: romanNumeral(level) })}
           >
             <CivilizationLevelMark {level} iconSize={24} gapClass="gap-1" />
             <span class="ms-1 flex items-baseline gap-1 text-base font-semibold opacity-60">
@@ -102,6 +88,12 @@
               <span class={NUMERAL_CLASS}>{romanNumeral(CIVILIZATION_MAX_LEVEL)}</span>
             </span>
           </span>
+          <IconButton
+            icon="close"
+            label={m.close_dialog()}
+            onclick={close}
+            additionalClass="ms-auto"
+          />
         </div>
 
         <div class="flex flex-col gap-2">
@@ -120,9 +112,12 @@
                 </span>
               </div>
               {#if isAchieved}
-                <span class="text-primary flex items-center gap-1 text-sm font-bold">
+                <span
+                  class="text-primary"
+                  title={m.civilization_achieved()}
+                  aria-label={m.civilization_achieved()}
+                >
                   <Icon icon="task_alt" size={20} />
-                  {m.civilization_achieved()}
                 </span>
               {:else}
                 <span class="text-sm font-semibold tabular-nums">
@@ -136,6 +131,12 @@
         <div class="flex flex-wrap gap-2">
           {#each UNLOCK_LEVELS as unlockLevel (unlockLevel)}
             <div
+              title={m.civilization_unlocks({
+                level: romanNumeral(unlockLevel),
+                pieces: PIECE_TYPES.filter((t) => pieceConfig(t).requiredLevel === unlockLevel)
+                  .map(pieceTypeLabel)
+                  .join(m.list_separator()),
+              })}
               class="border-outline dark:border-outline-dark flex flex-col items-center gap-1 rounded-xl border px-3 py-1.5 {level >=
               unlockLevel
                 ? ''

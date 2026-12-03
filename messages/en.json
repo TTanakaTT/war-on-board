@@ -82,8 +82,7 @@
   "ranged_attack_start": "Ranged Attack",
   "ranged_attack_cancel": "Cancel Attack",
   "civilization_title": "Civilization",
-  "civilization_level": "Lv.{level}",
-  "civilization_open": "{player} civilization",
+  "civilization_level": "Civilization level {level}",
   "civilization_achieved": "Achieved",
   "civilization_condition_combat_units": "{threshold}+ combat units on the board",
   "civilization_condition_lost_units": "{threshold}+ units lost by both sides",
@@ -97,5 +96,8 @@
   "civilization_bonus_resources": "Noble [resource] gain +{amount}",
   "civilization_bonus_max_wall_panels": "Rook attack on [wall] +{percent}%",
   "civilization_bonus_total_wall": "Rook [wall] gain +{amount}, panel max [wall] +{capAmount}",
-  "piece_locked": "Unlocked at Lv.{level}"
+  "piece_locked": "{piece} can be generated from civilization level {level}.",
+  "civilization_badge_title": "{player}'s civilization level {level}. Tap to see the conditions and progress.",
+  "civilization_unlocks": "Generated from civilization level {level}: {pieces}",
+  "list_separator": ", "
 }

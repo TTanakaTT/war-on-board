@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Player, type Side } from "#lib/domain/model.ts";
   import { m } from "#lib/paraglide/messages.js";
+  import { romanNumeral } from "#lib/presentation/labels.ts";
   import { LEVEL_UP_ANIMATION_MS } from "#lib/presentation/layout.ts";
   import { CivilizationService } from "#lib/services/CivilizationService.ts";
   import { CivilizationDialogRepository } from "#lib/store.svelte.ts";
@@ -19,7 +20,7 @@
   );
   let level = $derived(CivilizationService.level(player));
   let ariaLabel = $derived(
-    `${m.civilization_open({ player: label })}: ${m.civilization_level({ level })}`,
+    m.civilization_badge_title({ player: label, level: romanNumeral(level) }),
   );
 
   let isLevelingUp = $state(false);

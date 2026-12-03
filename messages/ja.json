@@ -82,9 +82,8 @@
   "ranged_attack_start": "遠距離攻撃",
   "ranged_attack_cancel": "攻撃をキャンセル",
   "civilization_title": "文明",
-  "civilization_level": "Lv.{level}",
-  "civilization_open": "{player}の文明",
-  "civilization_achieved": "達成",
+  "civilization_level": "文明レベル {level}",
+  "civilization_achieved": "達成済み",
   "civilization_condition_combat_units": "盤面の戦闘ユニット {threshold}以上",
   "civilization_condition_lost_units": "敵味方の死亡数 {threshold}以上",
   "civilization_condition_max_resource_panels": "[resource]が最大のパネル {threshold}つ",
@@ -97,5 +96,8 @@
   "civilization_bonus_resources": "貴族の[resource]向上 +{amount}",
   "civilization_bonus_max_wall_panels": "[wall]上のルークの攻撃力 +{percent}%",
   "civilization_bonus_total_wall": "ルークの[wall]向上 +{amount}・パネルの最大[wall] +{capAmount}",
-  "piece_locked": "Lv.{level}で解放"
+  "piece_locked": "{piece}は文明レベル {level} で生産できるようになります",
+  "civilization_badge_title": "{player}の文明レベル {level}。押すと条件と達成状況を表示します",
+  "civilization_unlocks": "文明レベル {level} で生産可能: {pieces}",
+  "list_separator": "、"
 }

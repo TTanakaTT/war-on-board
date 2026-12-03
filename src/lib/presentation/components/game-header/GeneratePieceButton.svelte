@@ -7,7 +7,7 @@
   import { GameApiClient } from "#lib/api/GameApiClient.ts";
   import Icon from "#lib/presentation/components/primitives/Icon.svelte";
   import CivilizationLevelMark from "./CivilizationLevelMark.svelte";
-  import { pieceTypeLabel } from "#lib/presentation/labels.ts";
+  import { pieceTypeLabel, romanNumeral } from "#lib/presentation/labels.ts";
   import { MatchService } from "#lib/services/MatchService.ts";
 
   let {
@@ -33,7 +33,7 @@
   let label = $derived(
     isUnlocked
       ? pieceTypeLabel(pieceType)
-      : `${pieceTypeLabel(pieceType)} (${m.piece_locked({ level: requiredLevel })})`,
+      : m.piece_locked({ piece: pieceTypeLabel(pieceType), level: romanNumeral(requiredLevel) }),
   );
   let canGenerate = $derived(GameApi.canGenerate(actingPlayer, pieceType));
   let isHumanTurn = $derived(MatchService.getControllerForCurrentTurn() === "human");
