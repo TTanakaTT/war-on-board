@@ -68,7 +68,11 @@
       previewCost={currentPlayer === PlayerEnum.OPPONENT ? hoveredGenerationCost : undefined}
       additionalClass="h-10 w-fit min-w-0 px-2 py-1"
     />
-    <CivilizationLevelBadge player="opponent" label={opponentLabel} additionalClass="h-10" />
+    <CivilizationLevelBadge
+      player="opponent"
+      label={opponentLabel}
+      additionalClass="h-10 px-2 py-1"
+    />
 
     <AppButton
       additionalClass="mt-0 mb-0 h-10 w-10 shrink-0 rounded-2xl px-0"
@@ -108,7 +112,7 @@
       previewCost={currentPlayer === PlayerEnum.SELF ? hoveredGenerationCost : undefined}
       additionalClass="h-10 w-fit min-w-0 px-2 py-1"
     />
-    <CivilizationLevelBadge player="self" label={selfLabel} additionalClass="h-10" />
+    <CivilizationLevelBadge player="self" label={selfLabel} additionalClass="h-10 px-2 py-1" />
 
     <EndTurnButton compact={true} additionalClass="mt-0 mb-0 h-10 w-10 rounded-2xl px-0 py-0" />
 

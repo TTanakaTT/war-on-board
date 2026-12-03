@@ -97,6 +97,5 @@
   "civilization_bonus_resources": "貴族の[resource]向上 +{amount}",
   "civilization_bonus_max_wall_panels": "[wall]上のルークの攻撃力 +{percent}%",
   "civilization_bonus_total_wall": "ルークの[wall]向上 +{amount}・パネルの最大[wall] +{capAmount}",
-  "piece_locked": "Lv.{level}で解放",
-  "civilization_level_prefix": "Lv."
+  "piece_locked": "Lv.{level}で解放"
 }

@@ -97,6 +97,5 @@
   "civilization_bonus_resources": "Noble [resource] gain +{amount}",
   "civilization_bonus_max_wall_panels": "Rook attack on [wall] +{percent}%",
   "civilization_bonus_total_wall": "Rook [wall] gain +{amount}, panel max [wall] +{capAmount}",
-  "piece_locked": "Unlocked at Lv.{level}",
-  "civilization_level_prefix": "Lv."
+  "piece_locked": "Unlocked at Lv.{level}"
 }

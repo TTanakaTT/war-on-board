@@ -1,3 +1,4 @@
+import accountBalance from "@material-symbols/svg-400/outlined/account_balance.svg?raw";
 import arrowBack from "@material-symbols/svg-400/outlined/arrow_back.svg?raw";
 import arrowDownward from "@material-symbols/svg-400/outlined/arrow_downward.svg?raw";
 import arrowForward from "@material-symbols/svg-400/outlined/arrow_forward.svg?raw";
@@ -26,6 +27,7 @@ import trophy from "@material-symbols/svg-400/outlined/trophy.svg?raw";
 
 /** Material Symbols (outlined, 400) used by the UI. Add an icon by importing its SVG here. */
 const MATERIAL_ICON_SOURCES = {
+  account_balance: accountBalance,
   arrow_back: arrowBack,
   arrow_downward: arrowDownward,
   arrow_forward: arrowForward,
