@@ -84,9 +84,10 @@
     </AppButton>
 
     {#if isGenerateMenuOpen}
-      <div class="pointer-events-none absolute top-0 left-[calc(100%+0.5rem)] z-30">
+      <!-- Spans the badge row below it, which always fits the viewport. -->
+      <div class="pointer-events-none absolute inset-x-0 top-full z-30 mt-2">
         <div
-          class="bg-surface/95 dark:bg-surface-dark/95 border-outline dark:border-outline-dark pointer-events-auto w-max max-w-[calc(100vw-12rem)] rounded-2xl border px-2 py-2 shadow-lg backdrop-blur-sm"
+          class="bg-surface/95 dark:bg-surface-dark/95 border-outline dark:border-outline-dark pointer-events-auto w-full rounded-2xl border px-2 py-2 shadow-lg backdrop-blur-sm"
         >
           <div class="flex flex-wrap items-center justify-start gap-2">
             {#each generateMenuPieceTypes as pieceType (pieceConfig(pieceType).iconName)}
