@@ -64,6 +64,8 @@ let gameDialog = $state.raw<{ leaveRequested: boolean; dismissedResultSignature:
   leaveRequested: false,
   dismissedResultSignature: null,
 });
+// PROTOTYPE ONLY: compares level numeral fonts.
+let serifLevelNumerals = $state.raw(true);
 let civilizationDialog = $state.raw<{ side: Side | null }>({ side: null });
 let debugMode = $state.raw<{ checksEnabled: boolean; reports: InvariantViolationReport[] }>({
   checksEnabled: true,
@@ -221,6 +223,14 @@ export const GameDialogRepository = {
   },
   reset() {
     gameDialog = { leaveRequested: false, dismissedResultSignature: null };
+  },
+};
+
+/** PROTOTYPE ONLY: compares level numeral fonts. */
+export const LevelNumeralStyleRepository = {
+  isSerif: () => serifLevelNumerals,
+  toggle() {
+    serifLevelNumerals = !serifLevelNumerals;
   },
 };
 

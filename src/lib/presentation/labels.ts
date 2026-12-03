@@ -85,6 +85,27 @@ export function visiblePieceTypeCounts(counts: readonly PieceTypeCount[]): Piece
   return nonZero.length > 0 ? nonZero : counts.slice(0, 1);
 }
 
+const ROMAN_NUMERALS: [number, string][] = [
+  [10, "X"],
+  [9, "IX"],
+  [5, "V"],
+  [4, "IV"],
+  [1, "I"],
+];
+
+/** Levels are shown in Roman numerals so they never read as resource counts. */
+export function romanNumeral(value: number): string {
+  let rest = value;
+  let result = "";
+  for (const [amount, symbol] of ROMAN_NUMERALS) {
+    while (rest >= amount) {
+      result += symbol;
+      rest -= amount;
+    }
+  }
+  return result;
+}
+
 const percent = (rate: number) => Math.round(rate * 100);
 
 /** Texts may hold [resource] / [wall] tokens, shown as icons (IconText). */

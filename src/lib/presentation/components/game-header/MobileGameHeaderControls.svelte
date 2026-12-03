@@ -103,7 +103,7 @@
     {/if}
   </div>
 
-  <div class="grid grid-cols-[auto_auto_auto_auto] items-center justify-start gap-2">
+  <div class="flex items-center gap-2">
     <PlayerIdentityBadge
       player="self"
       label={selfLabel}

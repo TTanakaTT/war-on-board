@@ -19,9 +19,15 @@
     civilizationConditionLabel,
     pieceTypeLabel,
     playerDisplayName,
+    romanNumeral,
   } from "#lib/presentation/labels.ts";
   import { CivilizationService } from "#lib/services/CivilizationService.ts";
-  import { CivilizationDialogRepository, MatchControlRepository } from "#lib/store.svelte.ts";
+  import {
+    CivilizationDialogRepository,
+    LevelNumeralStyleRepository,
+    MatchControlRepository,
+  } from "#lib/store.svelte.ts";
+  import CivilizationLevelMark from "#lib/presentation/components/game-header/CivilizationLevelMark.svelte";
 
   const TITLE_ID = "civilization-dialog-title";
   const UNLOCK_LEVELS = [...new Set(PIECE_TYPES.map((t) => pieceConfig(t).requiredLevel))].sort(
@@ -29,6 +35,7 @@
   );
 
   let dialog = $state<HTMLDialogElement | undefined>(undefined);
+  let numeralFontClass = $derived(LevelNumeralStyleRepository.isSerif() ? "font-serif" : "");
   let openSide = $derived(CivilizationDialogRepository.getSide());
   let matchControl = $derived(MatchControlRepository.get());
   let achieved = $derived(openSide ? CivilizationService.achieved(openSide) : []);
@@ -90,10 +97,14 @@
             name="civilization-side"
             ariaLabel={m.civilization_title()}
           />
-          <span class="text-2xl font-bold">
-            {m.civilization_level({ level })}<span class="text-base font-semibold opacity-60"
-              >/{CIVILIZATION_MAX_LEVEL}</span
-            >
+          <span
+            class="flex items-baseline text-2xl leading-none font-bold"
+            aria-label={m.civilization_level({ level })}
+          >
+            <CivilizationLevelMark {level} iconSize={24} gapClass="gap-1" />
+            <span class="text-base font-semibold opacity-60">
+              /<span class={numeralFontClass}>{romanNumeral(CIVILIZATION_MAX_LEVEL)}</span>
+            </span>
           </span>
         </div>
 
@@ -146,7 +157,7 @@
                 {#if level < unlockLevel}
                   <Icon icon="lock" size={14} />
                 {/if}
-                {m.civilization_level({ level: unlockLevel })}
+                <CivilizationLevelMark level={unlockLevel} iconSize={14} />
               </span>
               <span class="flex items-center gap-1">
                 {#each PIECE_TYPES.filter((t) => pieceConfig(t).requiredLevel === unlockLevel) as pieceType (pieceType)}
@@ -158,6 +169,15 @@
             </div>
           {/each}
         </div>
+
+        <!-- PROTOTYPE ONLY: compares level numeral fonts. -->
+        <button
+          type="button"
+          class="border-outline dark:border-outline-dark cursor-pointer self-start rounded-lg border px-2 py-1 text-xs"
+          onclick={() => LevelNumeralStyleRepository.toggle()}
+        >
+          Numeral font: {LevelNumeralStyleRepository.isSerif() ? "serif" : "default"} (tap to switch)
+        </button>
       </div>
     </div>
   {/if}

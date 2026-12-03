@@ -6,6 +6,7 @@
   import { GameApi } from "#lib/api/GameApi.ts";
   import { GameApiClient } from "#lib/api/GameApiClient.ts";
   import Icon from "#lib/presentation/components/primitives/Icon.svelte";
+  import CivilizationLevelMark from "./CivilizationLevelMark.svelte";
   import { pieceTypeLabel } from "#lib/presentation/labels.ts";
   import { MatchService } from "#lib/services/MatchService.ts";
 
@@ -76,7 +77,7 @@
         class="bg-surface text-onsurface dark:bg-surface-dark dark:text-onsurface-dark absolute -right-1.5 -bottom-1.5 flex items-center rounded-md px-0.5 text-xs leading-none font-bold"
       >
         <Icon icon="lock" size={12} />
-        {m.civilization_level({ level: requiredLevel })}
+        <CivilizationLevelMark level={requiredLevel} iconSize={12} />
       </span>
     {/if}
   </button>
