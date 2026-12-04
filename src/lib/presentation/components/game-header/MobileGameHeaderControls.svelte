@@ -50,11 +50,11 @@
   } = $props();
 </script>
 
-<div class="absolute top-1/2 left-1 -translate-y-1/2">
+<div class="absolute top-1/2 left-1 z-10 -translate-y-1/2">
   <IconButton icon="menu" label={m.drawer_title()} onclick={onClickMenu} />
 </div>
 
-<div class="absolute top-1/2 right-1 -translate-y-1/2">
+<div class="absolute top-1/2 right-1 z-10 -translate-y-1/2">
   <IconButton icon="exit_to_app" label={m.leave_match()} onclick={onOpenLeaveDialog} />
 </div>
 

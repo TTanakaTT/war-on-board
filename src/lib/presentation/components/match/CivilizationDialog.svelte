@@ -50,10 +50,21 @@
     close();
   }
 
+  let previousFocusedElement: HTMLElement | null = null;
+
   $effect(() => {
     if (!dialog) return;
-    if (openSide && !dialog.open) dialog.showModal();
-    else if (!openSide && dialog.open) dialog.close();
+    if (openSide && !dialog.open) {
+      const activeElement = document.activeElement;
+      previousFocusedElement = activeElement instanceof HTMLElement ? activeElement : null;
+      dialog.showModal();
+      // showModal focuses the first tab, which shows a focus ring on touch devices.
+      dialog.focus();
+    } else if (!openSide && dialog.open) {
+      dialog.close();
+      previousFocusedElement?.focus();
+      previousFocusedElement = null;
+    }
   });
 </script>
 
@@ -61,6 +72,7 @@
   bind:this={dialog}
   aria-modal="true"
   aria-label={m.civilization_title()}
+  tabindex="-1"
   class="fixed inset-0 z-2000 m-0 h-full max-h-none w-full max-w-none border-0 bg-transparent p-4"
   oncancel={handleCancel}
 >
