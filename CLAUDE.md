@@ -19,7 +19,7 @@ SvelteKit + Svelte 5 のヘックス盤ターン制ストラテジー。ユー�
 
 - ゲーム状態の変更は GameApi 経由のみ。UI 状態（選択・ダイアログ等）は store を直接更新してよい
 - プレイヤー対称性: ルール処理は SELF/OPPONENT を同一コードパスで扱い、特定プレイヤーをハードコードしない（オンライン対戦のため）。テストは `describe.each(SIDES)` で両者を検証
-- 表示はアイコンのみで済むならアイコンで表示し、文字は極力出さない（名前はアクセシビリティ用に aria-label / title で持たせる）。ツールチップ（title）は省略せず親切な文で書く
+- 表示はアイコンのみで済むならアイコンで表示し、文字は極力出さない（名前はアクセシビリティ用に aria-label / title で持たせる）。ツールチップ（title）は省略せず親切な文で書く（です・ます調は使わない）
 - 表示文言は Paraglide: `messages/{ja,en}.json` にキー追加 → `pnpm build` → `import { m } from "#lib/paraglide/messages.js"` の `m.key()`。dev 専用のデバッグ UI は英語直書き
 - スタイルは Tailwind のみ（`<style>` 禁止）。色は `app.css` の `@theme` の `--color-*` を使う（直書き禁止）。寸法などのマジックナンバーは定数化
 - コードは locale（`messages/*.json`）を除きすべて英語で書く
