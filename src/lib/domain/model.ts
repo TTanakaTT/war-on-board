@@ -301,7 +301,7 @@ export const liveCombatUnitCounts = (pieces: readonly Piece[]): PieceTypeCount[]
 export const lostCombatUnitCounts = (lost: Record<PieceType, number>): PieceTypeCount[] =>
   COMBAT_UNIT_TYPES.map((pieceType) => ({ pieceType, count: lost[pieceType] }));
 
-/** Total cost of the units. */
+/** Total base cost of the units. */
 export const armyPower = (counts: readonly PieceTypeCount[]) =>
   counts.reduce((sum, c) => sum + pieceConfig(c.pieceType).cost * c.count, 0);
 
