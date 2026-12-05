@@ -16,6 +16,7 @@ import {
   type PanelPosition,
   type Piece,
   type PieceType,
+  type Side,
   type Turn,
 } from "#lib/domain/model.ts";
 import type {
@@ -38,6 +39,7 @@ let turn = $state.raw<Turn>({
   resources: { self: 0, opponent: 0 },
   maxPiecesPerPanel: { self: DEFAULT_MAX_PIECES_PER_PANEL, opponent: DEFAULT_MAX_PIECES_PER_PANEL },
   generationMode: { self: "front", opponent: "front" },
+  achievedConditions: { self: [], opponent: [] },
   winner: null,
 });
 let history = $state.raw<GameStateHistoryEntry[]>([]);
@@ -62,6 +64,7 @@ let gameDialog = $state.raw<{ leaveRequested: boolean; dismissedResultSignature:
   leaveRequested: false,
   dismissedResultSignature: null,
 });
+let civilizationDialog = $state.raw<{ side: Side | null }>({ side: null });
 let debugMode = $state.raw<{ checksEnabled: boolean; reports: InvariantViolationReport[] }>({
   checksEnabled: true,
   reports: [],
@@ -218,6 +221,16 @@ export const GameDialogRepository = {
   },
   reset() {
     gameDialog = { leaveRequested: false, dismissedResultSignature: null };
+  },
+};
+
+export const CivilizationDialogRepository = {
+  getSide: () => civilizationDialog.side,
+  open(side: Side) {
+    civilizationDialog = { side };
+  },
+  close() {
+    civilizationDialog = { side: null };
   },
 };
 

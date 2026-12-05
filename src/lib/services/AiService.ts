@@ -5,7 +5,7 @@ import {
   AiStrength,
   opponentOf,
   PIECE_TYPES,
-  pieceConfig,
+  pieceCost,
   PieceType,
   Player,
   type GameState,
@@ -177,7 +177,7 @@ export class AiService {
 
     const available = profile.preferredPieceOrder.filter(
       (type) =>
-        pieceConfig(type).cost <= resources &&
+        pieceCost(type, state.turn.achievedConditions[player] ?? []) <= resources &&
         GameApi.canGenerate(player, type) &&
         (profile.pieceSelection !== "infantry-balanced-support" ||
           type === PieceType.INFANTRY ||

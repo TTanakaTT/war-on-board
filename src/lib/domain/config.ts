@@ -13,6 +13,8 @@ export interface PieceConfig {
   mergeable: boolean;
   /** Counts toward army power. */
   isCombatUnit: boolean;
+  /** Civilization level that unlocks generating this type. */
+  requiredLevel: number;
 }
 
 // Key order is the display order.
@@ -28,6 +30,7 @@ export const PIECE_CONFIGS = {
     attackRange: 1,
     mergeable: true,
     isCombatUnit: true,
+    requiredLevel: 1,
   },
   rook: {
     iconName: "chess_rook",
@@ -40,6 +43,7 @@ export const PIECE_CONFIGS = {
     attackRange: 1,
     mergeable: false,
     isCombatUnit: false,
+    requiredLevel: 1,
   },
   noble: {
     iconName: "chess_bishop_2",
@@ -52,6 +56,7 @@ export const PIECE_CONFIGS = {
     attackRange: 0,
     mergeable: false,
     isCombatUnit: false,
+    requiredLevel: 1,
   },
   archer: {
     iconName: "archer",
@@ -64,6 +69,7 @@ export const PIECE_CONFIGS = {
     attackRange: 2,
     mergeable: true,
     isCombatUnit: true,
+    requiredLevel: 2,
   },
   cavalry: {
     iconName: "chess_knight",
@@ -76,6 +82,7 @@ export const PIECE_CONFIGS = {
     attackRange: 1,
     mergeable: true,
     isCombatUnit: true,
+    requiredLevel: 2,
   },
   heavy: {
     iconName: "shield",
@@ -88,6 +95,7 @@ export const PIECE_CONFIGS = {
     attackRange: 1,
     mergeable: true,
     isCombatUnit: true,
+    requiredLevel: 3,
   },
   siege: {
     iconName: "siege",
@@ -100,6 +108,7 @@ export const PIECE_CONFIGS = {
     attackRange: 1,
     mergeable: true,
     isCombatUnit: true,
+    requiredLevel: 4,
   },
 } as const satisfies Record<string, PieceConfig>;
 
@@ -107,7 +116,10 @@ export const HOME_BASE_INIT_RESOURCE = 5;
 export const HOME_BASE_INIT_WALL = 10;
 export const PLAYER_INIT_RESOURCE = 5;
 export const DEFAULT_AUTOMATION_TURN_LIMIT = 100;
-/** Passive growth stops at these caps but never lowers a value already above them. */
+/**
+ * Passive growth stops at these caps (raised by civilization bonuses) but never lowers a value
+ * already above them. A panel taken by the other side is lowered to its new owner's caps.
+ */
 export const PASSIVE_RESOURCE_CAP = 5;
 export const PASSIVE_WALL_CAP = 5;
 export const AI_SUPPORT_PIECE_CAP = 4;
@@ -116,6 +128,32 @@ export const DEFAULT_MAX_PIECES_PER_PANEL = 2;
 export const HOME_BASE_EXTRA_MAX_PIECES = 1;
 /** Movement points per panel; banked points are capped at max(movement, MOVEMENT_HOP_COST). */
 export const MOVEMENT_HOP_COST = 1;
+
+// Key order is the display and evaluation order. Each achieved condition raises the level by 1.
+export const CIVILIZATION_CONDITIONS = {
+  /** Own combat units on the board (stackCount summed). */
+  combatUnits: { threshold: 5 },
+  /** Units lost by both sides (stackCount summed). */
+  lostUnits: { threshold: 10 },
+  /** Own panels (home base included) at the resource cap. */
+  maxResourcePanels: { threshold: 3 },
+  resources: { threshold: 50 },
+  /** Own panels (home base included) at the wall cap. */
+  maxWallPanels: { threshold: 3 },
+  /** Wall summed over own panels (home base included). */
+  totalWall: { threshold: 40 },
+} as const satisfies Record<string, { threshold: number }>;
+
+export const CIVILIZATION_BONUSES = {
+  combatUnits: { infantryCostReduction: 1 },
+  lostUnits: { combatUnitAttackRate: 0.1 },
+  /** The home base gains the increase at once. */
+  maxResourcePanels: { resourceCapIncrease: 1 },
+  resources: { nobleResourceGainIncrease: 1 },
+  maxWallPanels: { rookOnWallAttackRate: 1 },
+  /** The home base gains the cap increase at once. */
+  totalWall: { rookWallGainIncrease: 1, wallCapIncrease: 2 },
+} as const;
 
 export interface TerrainConfig {
   iconName?: string;

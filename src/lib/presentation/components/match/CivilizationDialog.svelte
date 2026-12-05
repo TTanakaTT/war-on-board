@@ -1,0 +1,176 @@
+<script lang="ts">
+  import { CIVILIZATION_CONDITIONS } from "#lib/domain/config.ts";
+  import {
+    CIVILIZATION_CONDITION_IDS,
+    CIVILIZATION_MAX_LEVEL,
+    PIECE_TYPES,
+    pieceConfig,
+    SIDES,
+    type Side,
+  } from "#lib/domain/model.ts";
+  import { m } from "#lib/paraglide/messages.js";
+  import HorizontalRadioGroup from "#lib/presentation/components/primitives/HorizontalRadioGroup.svelte";
+  import Icon from "#lib/presentation/components/primitives/Icon.svelte";
+  import IconButton from "#lib/presentation/components/primitives/IconButton.svelte";
+  import IconText from "#lib/presentation/components/primitives/IconText.svelte";
+  import {
+    civilizationBonusLabel,
+    civilizationConditionLabel,
+    pieceTypeLabel,
+    playerDisplayName,
+    NUMERAL_CLASS,
+    romanNumeral,
+  } from "#lib/presentation/labels.ts";
+  import { CivilizationService } from "#lib/services/CivilizationService.ts";
+  import { CivilizationDialogRepository, MatchControlRepository } from "#lib/store.svelte.ts";
+  import CivilizationLevelMark from "#lib/presentation/components/game-header/CivilizationLevelMark.svelte";
+
+  const UNLOCK_LEVELS = [...new Set(PIECE_TYPES.map((t) => pieceConfig(t).requiredLevel))].sort(
+    (a, b) => a - b,
+  );
+
+  let dialog = $state<HTMLDialogElement | undefined>(undefined);
+  let openSide = $derived(CivilizationDialogRepository.getSide());
+  let matchControl = $derived(MatchControlRepository.get());
+  let achieved = $derived(openSide ? CivilizationService.achieved(openSide) : []);
+  let level = $derived(openSide ? CivilizationService.level(openSide) : 0);
+  let sideOptions = $derived(
+    SIDES.map((side) => ({
+      value: side,
+      label: playerDisplayName(side, matchControl.controllers, matchControl.aiStrengths),
+    })),
+  );
+
+  function close(): void {
+    CivilizationDialogRepository.close();
+  }
+
+  function handleCancel(event: Event): void {
+    event.preventDefault();
+    close();
+  }
+
+  let previousFocusedElement: HTMLElement | null = null;
+
+  $effect(() => {
+    if (!dialog) return;
+    if (openSide && !dialog.open) {
+      const activeElement = document.activeElement;
+      previousFocusedElement = activeElement instanceof HTMLElement ? activeElement : null;
+      dialog.showModal();
+      // showModal focuses the first tab, which shows a focus ring on touch devices.
+      dialog.focus();
+    } else if (!openSide && dialog.open) {
+      dialog.close();
+      previousFocusedElement?.focus();
+      previousFocusedElement = null;
+    }
+  });
+</script>
+
+<dialog
+  bind:this={dialog}
+  aria-modal="true"
+  aria-label={m.civilization_title()}
+  tabindex="-1"
+  class="fixed inset-0 z-2000 m-0 h-full max-h-none w-full max-w-none border-0 bg-transparent p-4"
+  oncancel={handleCancel}
+>
+  {#if openSide}
+    {@const side = openSide}
+    <div class="flex h-full items-center justify-center">
+      <div
+        class="bg-surface dark:bg-surface-dark text-onsurface dark:text-onsurface-dark flex max-h-[85vh] w-full flex-col gap-4 overflow-y-auto rounded-2xl p-4 shadow-2xl sm:max-w-xl"
+      >
+        <div class="flex flex-wrap items-center gap-3">
+          <HorizontalRadioGroup
+            options={sideOptions}
+            value={side}
+            onChange={(value) => CivilizationDialogRepository.open(value as Side)}
+            name="civilization-side"
+            ariaLabel={m.civilization_title()}
+          />
+          <span
+            class="flex items-baseline text-2xl leading-none font-bold"
+            aria-label={m.civilization_level({ level: romanNumeral(level) })}
+          >
+            <CivilizationLevelMark {level} iconSize={24} gapClass="gap-1" />
+            <span class="ms-1 flex items-baseline gap-1 text-base font-semibold opacity-60">
+              <span>/</span>
+              <span class={NUMERAL_CLASS}>{romanNumeral(CIVILIZATION_MAX_LEVEL)}</span>
+            </span>
+          </span>
+          <IconButton
+            icon="close"
+            label={m.close_dialog()}
+            onclick={close}
+            additionalClass="ms-auto"
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          {#each CIVILIZATION_CONDITION_IDS as id (id)}
+            {@const isAchieved = achieved.includes(id)}
+            {@const threshold = CIVILIZATION_CONDITIONS[id].threshold}
+            <div
+              class="border-outline dark:border-outline-dark flex items-center gap-3 rounded-xl border px-3 py-2 {isAchieved
+                ? 'bg-primary-variant/40 dark:bg-primary-variant-dark/40'
+                : 'bg-background dark:bg-background-dark'}"
+            >
+              <div class="flex min-w-0 flex-1 flex-col gap-1">
+                <IconText text={civilizationConditionLabel(id)} />
+                <span class="text-xs opacity-80">
+                  <IconText text={civilizationBonusLabel(id)} iconSize={14} />
+                </span>
+              </div>
+              {#if isAchieved}
+                <span
+                  class="text-primary"
+                  title={m.civilization_achieved()}
+                  aria-label={m.civilization_achieved()}
+                >
+                  <Icon icon="task_alt" size={20} />
+                </span>
+              {:else}
+                <span class="text-sm font-semibold tabular-nums">
+                  {Math.min(CivilizationService.progress(side, id), threshold)}/{threshold}
+                </span>
+              {/if}
+            </div>
+          {/each}
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          {#each UNLOCK_LEVELS as unlockLevel (unlockLevel)}
+            <div
+              title={m.civilization_unlocks({
+                level: romanNumeral(unlockLevel),
+                pieces: PIECE_TYPES.filter((t) => pieceConfig(t).requiredLevel === unlockLevel)
+                  .map(pieceTypeLabel)
+                  .join(m.list_separator()),
+              })}
+              class="border-outline dark:border-outline-dark flex flex-col items-center gap-1 rounded-xl border px-3 py-1.5 {level >=
+              unlockLevel
+                ? ''
+                : 'opacity-50'}"
+            >
+              <span class="flex items-center gap-0.5 text-xs font-bold">
+                {#if level < unlockLevel}
+                  <Icon icon="lock" size={14} />
+                {/if}
+                <CivilizationLevelMark level={unlockLevel} iconSize={14} />
+              </span>
+              <span class="flex items-center gap-1">
+                {#each PIECE_TYPES.filter((t) => pieceConfig(t).requiredLevel === unlockLevel) as pieceType (pieceType)}
+                  <span title={pieceTypeLabel(pieceType)} aria-label={pieceTypeLabel(pieceType)}>
+                    <Icon icon={pieceConfig(pieceType).iconName} size={20} />
+                  </span>
+                {/each}
+              </span>
+            </div>
+          {/each}
+        </div>
+      </div>
+    </div>
+  {/if}
+</dialog>

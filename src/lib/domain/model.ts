@@ -1,7 +1,11 @@
 import {
+  CIVILIZATION_BONUSES,
+  CIVILIZATION_CONDITIONS,
   GAME_MAP_CONFIGS,
   HOME_BASE_EXTRA_MAX_PIECES,
   MOVEMENT_HOP_COST,
+  PASSIVE_RESOURCE_CAP,
+  PASSIVE_WALL_CAP,
   PIECE_CONFIGS,
   TERRAIN_CONFIGS,
   type GameMapConfig,
@@ -43,6 +47,14 @@ export const Terrain = {
 export const TERRAINS = Object.keys(TERRAIN_CONFIGS) as Terrain[];
 export const terrainConfig = (terrain: Terrain): TerrainConfig => TERRAIN_CONFIGS[terrain];
 
+export type CivilizationConditionId = keyof typeof CIVILIZATION_CONDITIONS;
+/** Every civilization condition in display and evaluation order. */
+export const CIVILIZATION_CONDITION_IDS = Object.keys(
+  CIVILIZATION_CONDITIONS,
+) as CivilizationConditionId[];
+export const CIVILIZATION_INIT_LEVEL = 1;
+export const CIVILIZATION_MAX_LEVEL = CIVILIZATION_INIT_LEVEL + CIVILIZATION_CONDITION_IDS.length;
+
 export type GameMapId = keyof typeof GAME_MAP_CONFIGS;
 /** Every map in selection order. */
 export const GAME_MAP_IDS = Object.keys(GAME_MAP_CONFIGS) as GameMapId[];
@@ -72,6 +84,8 @@ export const ActionError = {
   /** A pending order cannot be redirected yet (see GameApi.assignMove). */
   INSUFFICIENT_MOVEMENT_POINTS: "INSUFFICIENT_MOVEMENT_POINTS",
   INSUFFICIENT_RESOURCES: "INSUFFICIENT_RESOURCES",
+  /** The civilization level is below the type's requiredLevel. */
+  PIECE_LOCKED: "PIECE_LOCKED",
   NO_GENERATION_PANEL: "NO_GENERATION_PANEL",
   CANNOT_CANCEL: "CANNOT_CANCEL",
   GAME_ALREADY_OVER: "GAME_ALREADY_OVER",
@@ -137,6 +151,8 @@ export interface Turn {
   resources: Record<string, number>;
   maxPiecesPerPanel: Record<string, number>;
   generationMode: Record<string, GenerationMode>;
+  /** Civilization conditions each side has achieved, in order. Achievements are permanent. */
+  achievedConditions: Record<string, CivilizationConditionId[]>;
   winner: Player | null;
 }
 
@@ -285,6 +301,57 @@ export const liveCombatUnitCounts = (pieces: readonly Piece[]): PieceTypeCount[]
 export const lostCombatUnitCounts = (lost: Record<PieceType, number>): PieceTypeCount[] =>
   COMBAT_UNIT_TYPES.map((pieceType) => ({ pieceType, count: lost[pieceType] }));
 
-/** Total cost of the units. */
+/** Total base cost of the units. */
 export const armyPower = (counts: readonly PieceTypeCount[]) =>
   counts.reduce((sum, c) => sum + pieceConfig(c.pieceType).cost * c.count, 0);
+
+type Achieved = readonly CivilizationConditionId[];
+
+export const civilizationLevel = (achieved: Achieved): number =>
+  CIVILIZATION_INIT_LEVEL + achieved.length;
+
+export const isPieceUnlocked = (pieceType: PieceType, achieved: Achieved): boolean =>
+  civilizationLevel(achieved) >= pieceConfig(pieceType).requiredLevel;
+
+export const pieceCost = (pieceType: PieceType, achieved: Achieved): number =>
+  pieceConfig(pieceType).cost -
+  (pieceType === PieceType.INFANTRY && achieved.includes("combatUnits")
+    ? CIVILIZATION_BONUSES.combatUnits.infantryCostReduction
+    : 0);
+
+export const resourceCap = (achieved: Achieved): number =>
+  PASSIVE_RESOURCE_CAP +
+  (achieved.includes("maxResourcePanels")
+    ? CIVILIZATION_BONUSES.maxResourcePanels.resourceCapIncrease
+    : 0);
+
+export const wallCap = (achieved: Achieved): number =>
+  PASSIVE_WALL_CAP +
+  (achieved.includes("totalWall") ? CIVILIZATION_BONUSES.totalWall.wallCapIncrease : 0);
+
+/** Resource a Noble adds to its panel each turn. */
+export const nobleResourceGain = (achieved: Achieved): number =>
+  1 +
+  (achieved.includes("resources") ? CIVILIZATION_BONUSES.resources.nobleResourceGainIncrease : 0);
+
+/** Wall a Rook adds to its panel each turn. */
+export const rookWallGain = (achieved: Achieved): number =>
+  1 + (achieved.includes("totalWall") ? CIVILIZATION_BONUSES.totalWall.rookWallGainIncrease : 0);
+
+/** Raw (unmerged) attack against pieces with civilization bonuses; rates multiply. */
+export const attackAgainstPiece = (
+  piece: Pick<Piece, "pieceType">,
+  achieved: Achieved,
+  wallUnderPiece: number,
+): number => {
+  const config = pieceConfig(piece.pieceType);
+  const combatRate =
+    config.isCombatUnit && achieved.includes("lostUnits")
+      ? CIVILIZATION_BONUSES.lostUnits.combatUnitAttackRate
+      : 0;
+  const rookRate =
+    piece.pieceType === PieceType.ROOK && wallUnderPiece > 0 && achieved.includes("maxWallPanels")
+      ? CIVILIZATION_BONUSES.maxWallPanels.rookOnWallAttackRate
+      : 0;
+  return config.attackPowerAgainstPiece * (1 + combatRate) * (1 + rookRate);
+};

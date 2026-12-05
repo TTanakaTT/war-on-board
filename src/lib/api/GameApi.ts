@@ -6,11 +6,13 @@ import {
 } from "#lib/domain/config.ts";
 import {
   ActionError,
+  CIVILIZATION_CONDITION_IDS,
+  isPieceUnlocked,
+  pieceCost,
   isAdjacent,
   opponentOf,
   PanelState,
   PIECE_TYPES,
-  pieceConfig,
   Player,
   SIDES,
   pos,
@@ -38,6 +40,7 @@ import {
   PiecesRepository,
   TurnRepository,
 } from "#lib/store.svelte.ts";
+import { CivilizationService } from "#lib/services/CivilizationService.ts";
 import { GenerationService } from "#lib/services/GenerationService.ts";
 import { MovementRulesService } from "#lib/services/MovementRulesService.ts";
 import { PanelsService } from "#lib/services/PanelService.ts";
@@ -63,6 +66,10 @@ const isSide = (value: unknown) => value === Player.SELF || value === Player.OPP
  * - Home base panels (either side's) hold HOME_BASE_EXTRA_MAX_PIECES more pieces for both players.
  * - stackCount follows HP (stackCountForHp); units lost to damage or to merging damaged pieces
  *   count as lost units.
+ * - Civilization: each side's level is 1 + its achieved conditions (CIVILIZATION_CONDITIONS),
+ *   checked for both sides after generatePiece and endTurn and never lost. Levels unlock piece
+ *   types (requiredLevel); conditions grant bonuses. Panel caps are per side, and a panel that
+ *   changes owner is lowered to its new owner's caps.
  */
 export class GameApi {
   /** A preset map (GAME_MAP_CONFIGS) or a plain board of <layer>. */
@@ -86,6 +93,7 @@ export class GameApi {
         opponent: DEFAULT_MAX_PIECES_PER_PANEL,
       },
       generationMode: { self: "front", opponent: "front" },
+      achievedConditions: { self: [], opponent: [] },
       winner: null,
     });
     MatchStatsRepository.reset();
@@ -172,11 +180,15 @@ export class GameApi {
   static generatePiece(player: Player, pieceType: PieceType): Result<GameActionResult> {
     const error = this.checkTurn(player);
     if (error) return fail(error);
+    if (!isPieceUnlocked(pieceType, CivilizationService.achieved(player))) {
+      return fail(ActionError.PIECE_LOCKED);
+    }
     if (!this.canAfford(player, pieceType)) return fail(ActionError.INSUFFICIENT_RESOURCES);
     const position = GenerationService.findGenerationPanel(player, pieceType);
     const spawned = position && GenerationService.generate(pieceType, position);
     if (!spawned) return fail(ActionError.NO_GENERATION_PANEL);
     PieceService.mergePiecesAtPosition(spawned);
+    CivilizationService.checkAchievements();
     return this.ok();
   }
 
@@ -217,6 +229,7 @@ export class GameApi {
       num: player === Player.OPPONENT ? turn.num + 1 : turn.num,
     });
     this.addResources(nextPlayer);
+    CivilizationService.checkAchievements();
     this.recordHistory();
     return this.ok({ combatOutcomes, winner: null, nextPlayer });
   }
@@ -305,6 +318,7 @@ export class GameApi {
 
   static canGenerate(player: Player, pieceType: PieceType): boolean {
     return (
+      isPieceUnlocked(pieceType, CivilizationService.achieved(player)) &&
       this.canAfford(player, pieceType) &&
       GenerationService.findGenerationPanel(player, pieceType) !== null
     );
@@ -335,7 +349,10 @@ export class GameApi {
   }
 
   private static canAfford(player: Player, pieceType: PieceType): boolean {
-    return (TurnRepository.get().resources[player] ?? 0) >= pieceConfig(pieceType).cost;
+    return (
+      (TurnRepository.get().resources[player] ?? 0) >=
+      pieceCost(pieceType, CivilizationService.achieved(player))
+    );
   }
 
   private static addResources(player: Player) {
@@ -430,7 +447,11 @@ export class GameApi {
     return SIDES.every((side) => {
       const maxPieces = turn.maxPiecesPerPanel[side];
       const mode = turn.generationMode[side];
+      const achieved = turn.achievedConditions?.[side];
       return (
+        Array.isArray(achieved) &&
+        new Set(achieved).size === achieved.length &&
+        achieved.every((id) => CIVILIZATION_CONDITION_IDS.includes(id)) &&
         nonNegative(turn.resources[side]) &&
         Number.isInteger(maxPieces) &&
         maxPieces >= 1 &&

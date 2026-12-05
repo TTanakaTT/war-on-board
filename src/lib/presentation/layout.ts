@@ -19,6 +19,9 @@ export const MAP_PREVIEW_WIDTH_PX = 280;
 export const MAP_PREVIEW_ICON_RATIO = 0.6;
 export const LEGEND_ICON_SIZE_PX = 24;
 export const PIECE_PREVIEW_ANIMATION_MS = 1600;
+/** Matches --animate-level-up in app.css. */
+export const LEVEL_UP_ANIMATION_MS = 1200;
+export const LEVEL_UP_NUMBER_TRAVEL_PX = 12;
 
 // HP gauges on a piece token: one gauge per unit, stacked behind the front unit's gauge.
 export const HP_GAUGE_WIDTH_PX = 20;

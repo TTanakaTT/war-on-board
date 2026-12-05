@@ -1,7 +1,11 @@
-import { MOVEMENT_HOP_COST, PASSIVE_RESOURCE_CAP, PASSIVE_WALL_CAP } from "#lib/domain/config.ts";
+import { MOVEMENT_HOP_COST } from "#lib/domain/config.ts";
 import {
   isInTransit,
   maxPiecesAt,
+  nobleResourceGain,
+  resourceCap,
+  rookWallGain,
+  wallCap,
   PanelState,
   pieceConfig,
   PieceType,
@@ -22,6 +26,7 @@ import {
   PiecesRepository,
   TurnRepository,
 } from "#lib/store.svelte.ts";
+import { CivilizationService } from "#lib/services/CivilizationService.ts";
 import { CombatService } from "#lib/services/CombatService.ts";
 import { MovementRulesService, type TurnStep } from "#lib/services/MovementRulesService.ts";
 import { PanelsService } from "#lib/services/PanelService.ts";
@@ -286,23 +291,26 @@ export class PieceService {
     const defenders = enemies();
 
     const hadWallCombat = Boolean(isEnemyPanel && targetPanel.wall > 0);
+    // Attack is judged by the walls before this combat damages them.
+    const attacks = CombatService.attackPowers([...attackers, ...defenders]);
     let wallDamageDealt = 0;
     let deadIds = new Set<number>();
 
     if (targetPanel && hadWallCombat) {
-      const wall = CombatService.attackWallMulti(attackers, targetPanel);
+      const wall = CombatService.attackWallMulti(attackers, targetPanel, attacks);
       wallDamageDealt = wall.wallDamageDealt;
       if (wall.overflowPieceDamage > 0 && defenders.length > 0) {
         deadIds = CombatService.resolveOverflowCombat(
           attackers,
           defenders,
           wall.overflowRatio,
+          attacks,
         ).deadIds;
       }
     }
     const hasCombat = defenders.length > 0;
     if (!hadWallCombat && hasCombat) {
-      deadIds = CombatService.resolveCombat(attackers, defenders).deadIds;
+      deadIds = CombatService.resolveCombat(attackers, defenders, 1, attacks).deadIds;
     }
 
     const currentPanel = PanelRepository.find(targetPosition);
@@ -340,9 +348,8 @@ export class PieceService {
 
     if (canEnter && currentPanel) {
       PanelRepository.update({
-        ...currentPanel,
+        ...CivilizationService.withOwner(currentPanel, attackerPlayer),
         panelState: PanelState.OCCUPIED,
-        player: attackerPlayer,
       });
     }
 
@@ -355,23 +362,29 @@ export class PieceService {
     };
   }
 
-  /** Noble +1 resource, Rook +1 wall (capped, never lowered), others claim their panel. */
+  /**
+   * Noble raises resource, Rook raises wall (up to the owner's caps, never lowered), others
+   * claim their panel.
+   */
   static applyPassiveGains(player: Player) {
+    const achieved = CivilizationService.achieved(player);
     for (const piece of PiecesRepository.getPiecesByPlayer(player)) {
       const panel = PanelRepository.find(piece.panelPosition);
       if (!panel) continue;
 
       if (piece.pieceType === PieceType.NOBLE) {
-        PanelRepository.update({
-          ...panel,
-          resource: Math.min(PASSIVE_RESOURCE_CAP, panel.resource + 1),
-        });
+        const gained = Math.min(
+          resourceCap(achieved),
+          panel.resource + nobleResourceGain(achieved),
+        );
+        PanelRepository.update({ ...panel, resource: Math.max(panel.resource, gained) });
       } else if (piece.pieceType === PieceType.ROOK) {
-        const wall = Math.max(panel.wall, Math.min(PASSIVE_WALL_CAP, panel.wall + 1));
+        const gained = Math.min(wallCap(achieved), panel.wall + rookWallGain(achieved));
+        const wall = Math.max(panel.wall, gained);
         PanelRepository.update({ ...panel, wall });
         MatchStatsRepository.addBuiltWall(piece.player, wall - panel.wall);
       } else {
-        PanelRepository.update({ ...panel, player });
+        PanelRepository.update(CivilizationService.withOwner(panel, player));
       }
     }
   }

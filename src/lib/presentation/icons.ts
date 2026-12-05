@@ -1,3 +1,4 @@
+import accountBalance from "@material-symbols/svg-400/outlined/account_balance.svg?raw";
 import arrowBack from "@material-symbols/svg-400/outlined/arrow_back.svg?raw";
 import arrowDownward from "@material-symbols/svg-400/outlined/arrow_downward.svg?raw";
 import arrowForward from "@material-symbols/svg-400/outlined/arrow_forward.svg?raw";
@@ -16,6 +17,7 @@ import keyboardArrowLeft from "@material-symbols/svg-400/outlined/keyboard_arrow
 import keyboardArrowRight from "@material-symbols/svg-400/outlined/keyboard_arrow_right.svg?raw";
 import landscape from "@material-symbols/svg-400/outlined/landscape.svg?raw";
 import landscape2 from "@material-symbols/svg-400/outlined/landscape_2.svg?raw";
+import lock from "@material-symbols/svg-400/outlined/lock.svg?raw";
 import menu from "@material-symbols/svg-400/outlined/menu.svg?raw";
 import shield from "@material-symbols/svg-400/outlined/shield.svg?raw";
 import skipNext from "@material-symbols/svg-400/outlined/skip_next.svg?raw";
@@ -25,6 +27,7 @@ import trophy from "@material-symbols/svg-400/outlined/trophy.svg?raw";
 
 /** Material Symbols (outlined, 400) used by the UI. Add an icon by importing its SVG here. */
 const MATERIAL_ICON_SOURCES = {
+  account_balance: accountBalance,
   arrow_back: arrowBack,
   arrow_downward: arrowDownward,
   arrow_forward: arrowForward,
@@ -43,6 +46,7 @@ const MATERIAL_ICON_SOURCES = {
   keyboard_arrow_right: keyboardArrowRight,
   landscape,
   landscape_2: landscape2,
+  lock,
   menu,
   shield,
   skip_next: skipNext,
