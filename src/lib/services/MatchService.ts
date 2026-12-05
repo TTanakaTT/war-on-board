@@ -7,7 +7,12 @@ import type {
   PlayerController,
   StartMatchOptions,
 } from "#lib/domain/types.ts";
-import { GameDialogRepository, MatchControlRepository, TurnRepository } from "#lib/store.svelte.ts";
+import {
+  CivilizationDialogRepository,
+  GameDialogRepository,
+  MatchControlRepository,
+  TurnRepository,
+} from "#lib/store.svelte.ts";
 import { AiService } from "#lib/services/AiService.ts";
 import {
   createRandomSeed,
@@ -27,6 +32,7 @@ export class MatchService {
   static startMatch(options: StartMatchOptions): void {
     this.automationRunToken += 1;
     GameDialogRepository.reset();
+    CivilizationDialogRepository.close();
     GameApiClient.initializeGame(gameMapConfig(options.map));
     const { controllers } = options;
     const aiSeeds = options.aiSeeds
