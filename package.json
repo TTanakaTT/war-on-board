@@ -15,7 +15,7 @@
     "test:simulation": "playwright test --config playwright.simulation.config.ts"
   },
   "dependencies": {
-    "svelte": "^5.60.0"
+    "svelte": "^5.60.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
